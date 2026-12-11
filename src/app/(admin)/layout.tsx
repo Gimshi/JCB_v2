@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Church, LayoutDashboard, CreditCard, CalendarDays, FileText, BookOpen, ArrowLeft, LogOut, Shield } from "lucide-react";
+import { Church, ArrowLeft, Shield } from "lucide-react";
+import AdminNav from "@/components/admin/AdminNav";
 
 export default function AdminLayout({
   children,
@@ -25,30 +26,7 @@ export default function AdminLayout({
           </div>
 
           {/* Navigation Links */}
-          <nav className="space-y-1.5">
-            <Link
-              href="/admin"
-              className="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider text-on-primary hover:bg-white/10 transition-colors"
-            >
-              <LayoutDashboard className="w-4 h-4 text-secondary-fixed" />
-              <span>Ringkasan</span>
-            </Link>
-            {[
-              { href: "/admin/kartu-jemaat", label: "Kartu Jemaat", Icon: CreditCard },
-              { href: "/admin/jadwal-ibadah", label: "Jadwal Ibadah", Icon: CalendarDays },
-              { href: "/admin/warta", label: "Warta Jemaat", Icon: FileText },
-              { href: "/admin/saat-teduh", label: "Saat Teduh", Icon: BookOpen },
-            ].map(({ href, label, Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider text-on-primary-container hover:text-on-primary hover:bg-white/10 transition-colors"
-              >
-                <Icon className="w-4 h-4 text-secondary-fixed" />
-                <span>{label}</span>
-              </Link>
-            ))}
-          </nav>
+          <AdminNav />
         </div>
 
         {/* User Role Badge & Logout */}
