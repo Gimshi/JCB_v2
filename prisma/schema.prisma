@@ -10,18 +10,12 @@ generator client {
 enum Role {
   SUPER_ADMIN
   ADMIN_ACARA
-  BENDAHARA
 }
 
 enum EventStatus {
   DRAFT
   PUBLISHED
   ARCHIVED
-}
-
-enum TransactionType {
-  IN
-  OUT
 }
 
 model User {
@@ -33,7 +27,6 @@ model User {
   avatarUrl             String?
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
-  financialTransactions FinancialTransaction[]
   auditLogs             AuditLog[]
 
   @@map("users")
@@ -56,37 +49,6 @@ model Event {
   updatedAt   DateTime    @updatedAt
 
   @@map("events")
-}
-
-model FinancialAccount {
-  id           String                 @id @default(cuid())
-  name         String                 @unique // Kas Utama, Kas Diakonia, Kas Pembangunan
-  code         String                 @unique
-  balance      BigInt                 @default(0) // Financial Format: BigInt (Rupiah)
-  description  String?
-  createdAt    DateTime               @default(now())
-  updatedAt    DateTime               @updatedAt
-  transactions FinancialTransaction[]
-
-  @@map("financial_accounts")
-}
-
-model FinancialTransaction {
-  id              String           @id @default(cuid())
-  type            TransactionType
-  amount          BigInt           // Rupiah
-  category        String           // Kolekte, Persembahan Perpuluhan, Donasi, Operasional, dsb
-  description     String
-  proofUrl        String?
-  transactionDate DateTime         @default(now())
-  accountId       String
-  account         FinancialAccount @relation(fields: [accountId], references: [id])
-  createdById     String
-  createdBy       User             @relation(fields: [createdById], references: [id])
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
-
-  @@map("financial_transactions")
 }
 
 model AuditLog {

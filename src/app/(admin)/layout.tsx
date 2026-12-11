@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Church, LayoutDashboard, Calendar, DollarSign, ArrowLeft, LogOut, Shield } from "lucide-react";
+import { Church, LayoutDashboard, CreditCard, CalendarDays, FileText, BookOpen, ArrowLeft, LogOut, Shield } from "lucide-react";
 
 export default function AdminLayout({
   children,
@@ -33,20 +33,21 @@ export default function AdminLayout({
               <LayoutDashboard className="w-4 h-4 text-secondary-fixed" />
               <span>Ringkasan</span>
             </Link>
-            <Link
-              href="/admin/acara"
-              className="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider text-on-primary-container hover:text-on-primary hover:bg-white/10 transition-colors"
-            >
-              <Calendar className="w-4 h-4 text-secondary-fixed" />
-              <span>Kelola Acara</span>
-            </Link>
-            <Link
-              href="/admin/keuangan"
-              className="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider text-on-primary-container hover:text-on-primary hover:bg-white/10 transition-colors"
-            >
-              <DollarSign className="w-4 h-4 text-secondary-fixed" />
-              <span>Keuangan Kas</span>
-            </Link>
+            {[
+              { href: "/admin/kartu-jemaat", label: "Kartu Jemaat", Icon: CreditCard },
+              { href: "/admin/jadwal-ibadah", label: "Jadwal Ibadah", Icon: CalendarDays },
+              { href: "/admin/warta", label: "Warta Jemaat", Icon: FileText },
+              { href: "/admin/saat-teduh", label: "Saat Teduh", Icon: BookOpen },
+            ].map(({ href, label, Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                className="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider text-on-primary-container hover:text-on-primary hover:bg-white/10 transition-colors"
+              >
+                <Icon className="w-4 h-4 text-secondary-fixed" />
+                <span>{label}</span>
+              </Link>
+            ))}
           </nav>
         </div>
 

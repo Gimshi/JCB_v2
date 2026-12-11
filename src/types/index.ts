@@ -1,4 +1,4 @@
-export type UserRole = "SUPER_ADMIN" | "ADMIN_ACARA" | "BENDAHARA";
+export type UserRole = "SUPER_ADMIN" | "ADMIN_ACARA";
 
 export interface UserSession {
   id: string;
@@ -9,4 +9,4 @@ export interface UserSession {
 }
 
 export * from "./event";
-export * from "./finance";
+export * from "./church";
