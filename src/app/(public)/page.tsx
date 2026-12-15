@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ServiceSelector } from "@/components/public/ServiceSelector";
-import { Church, ArrowUpRight, ArrowRight, Star, ChevronLeft, ChevronRight } from "lucide-react";
+import ScheduleCategorySection from "@/components/public/jadwal/ScheduleCategorySection";
+import { MOCK_WORSHIP_SCHEDULES } from "@/services/mockChurchData";
+import { Church, ArrowUpRight, ArrowRight, Star } from "lucide-react";
 
 export default function HomePage() {
   return (
@@ -139,6 +141,11 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ========================================== */}
+      {/* 2.5. JADWAL IBADAH PER KATEGORI */}
+      {/* ========================================== */}
+      <ScheduleCategorySection schedules={MOCK_WORSHIP_SCHEDULES} />
 
       {/* ========================================== */}
       {/* 3. TRIPLE ROUNDED CARDS SECTION */}
