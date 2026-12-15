@@ -28,17 +28,72 @@ Website resmi sistem informasi, warta PDF, jadwal ibadah, dan pendaftaran kartu 
 
 ---
 
-## Setup Awal (Dari Clone Baru)
+## Setup Proyek
 
-Ikuti langkah berikut secara berurutan saat pertama kali menjalankan proyek di mesin baru:
+Pilih salah satu cara. File `.env.example` dipakai oleh keduanya.
 
-### 1. Prasyarat
+| | Docker / Podman | Manual |
+|---|---|---|
+| Yang perlu dipasang | Docker **atau** Podman (dengan Compose) | Bun + PostgreSQL |
+| Cocok untuk | Setup sekali jalan, tanpa mengatur DB sendiri | Development harian dengan hot reload |
 
-Pastikan sudah terpasang:
-- [Bun](https://bun.sh/) (wajib direkomendasikan)
-- [PostgreSQL](https://www.postgresql.org/) atau [Docker](https://www.docker.com/) untuk menjalankan container PostgreSQL
+### Cara A: Docker / Podman (disarankan untuk mulai cepat)
 
-### 2. Clone & Install Dependencies
+**Prasyarat** (pilih salah satu):
+- [Docker](https://docs.docker.com/get-docker/) (Docker Desktop di Windows/macOS) dengan perintah `docker compose`.
+- [Podman](https://podman.io/docs/installation) dengan Compose (`podman compose`, atau `docker compose` yang diarahkan ke Podman). Di Windows/macOS pakai Podman Desktop atau `podman machine`.
+
+**Langkah:**
+
+```bash
+git clone <url-repo>
+cd JCB_v2
+cp .env.example .env          # Windows PowerShell: copy .env.example .env
+docker compose up --build     # pakai Podman: podman compose up --build
+```
+
+Buka http://localhost:3000. Saat container start, migrasi database dijalankan otomatis, dan (karena `SEED_ON_START=1` di `.env.example`) akun admin awal serta data contoh ikut terisi. Seeder idempoten, jadi aman dijalankan berulang.
+
+| Service | Fungsi | Data disimpan di volume |
+|---|---|---|
+| `app` | Next.js mode server + API | `app_storage` (file PDF warta) |
+| `db`  | PostgreSQL 16 | `db_data` |
+
+**Pengaturan di `.env`** (semua punya nilai bawaan yang generik):
+
+| Variabel | Bawaan | Keterangan |
+|---|---|---|
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | `postgres` / `postgres` / `app` | Kredensial DB di dalam Compose |
+| `ADMIN_API_KEY` | (wajib diisi) | Kunci header `x-admin-key` untuk endpoint admin. Compose menolak start jika kosong |
+| `SEED_ON_START` | `0` di Compose, `1` di `.env.example` | `1` = isi admin awal + data contoh. Set `0` di production |
+| `APP_PORT` / `DB_PORT` | `3000` / `5432` | Ubah jika port di host bentrok |
+
+**Perintah sehari-hari:**
+
+```bash
+docker compose up -d --build   # jalan di background
+docker compose logs -f app     # lihat log aplikasi
+docker compose down            # hentikan (data tetap aman)
+docker compose down -v         # hentikan + HAPUS semua data (DB dan file upload)
+```
+
+**Catatan penting:**
+- Kode yang diubah **tidak** otomatis muncul di container. Jalankan ulang `docker compose up --build`. Untuk coding sehari-hari lebih enak pakai Cara B.
+- Variabel yang di-`export` di terminal mengalahkan nilai di `.env` (aturan bawaan Compose).
+- Mengganti `POSTGRES_*` setelah DB pernah dibuat tidak mengubah DB yang sudah ada. Jalankan `docker compose down -v` dulu jika ingin mulai dari awal.
+- **Podman:** konfigurasi memakai nama image lengkap (`docker.io/library/...`) sehingga tidak ada prompt pemilihan registry. Tidak perlu root (rootless).
+- **Windows:** repo memuat `.gitattributes` agar `docker/entrypoint.sh` tetap berformat LF. Jika container langsung berhenti dengan error `no such file or directory` pada entrypoint, jalankan `git add --renormalize .` lalu build ulang.
+
+### Cara B: Manual dari awal (tanpa Docker untuk aplikasinya)
+
+**1. Prasyarat**
+- [Bun](https://bun.sh/) 1.4 atau lebih baru (`bun --version`).
+- PostgreSQL 16, dengan salah satu cara:
+  - **Terpasang di komputer.** Buat database kosong, misalnya `createdb app` (atau lewat `psql` / pgAdmin).
+  - **Lewat container saja untuk DB-nya:** `docker compose up -d db` (atau `podman compose up -d db`). Database `app` dibuat otomatis, siap dipakai di `localhost:5432`.
+  - **Layanan cloud** seperti Supabase atau Neon. Cukup salin connection string-nya.
+
+**2. Clone & install dependency**
 
 ```bash
 git clone <url-repo>
@@ -46,61 +101,54 @@ cd JCB_v2
 bun install
 ```
 
-### 3. Konfigurasi `.env`
-
-Salin file contoh environment variable:
+**3. Buat `.env`**
 
 ```bash
-cp .env.example .env
+cp .env.example .env          # Windows PowerShell: copy .env.example .env
 ```
 
-Buka `.env` dan sesuaikan nilainya dengan database PostgreSQL yang dipakai (PostgreSQL lokal, Supabase, Neon, atau Docker):
+Untuk cara manual yang dipakai hanya variabel berikut. Variabel `POSTGRES_*`, `APP_PORT`, dan `DB_PORT` khusus Compose dan boleh diabaikan, kecuali Anda memakai `docker compose up -d db`: nilainya harus cocok dengan `DATABASE_URL`.
 
 ```env
-# Sesuaikan user, password, host, dan nama database PostgreSQL Anda
-DATABASE_URL="postgresql://<user>:<password>@localhost:5432/<nama_database>?schema=public"
+# Format: postgresql://<user>:<password>@<host>:<port>/<nama_database>?schema=public
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/app?schema=public"
 
-# Kunci sementara untuk proteksi endpoint admin (/api/admin/* & mutasi /api/*)
+# Kunci sementara untuk endpoint admin (header x-admin-key). Ganti dengan string acak panjang.
 ADMIN_API_KEY="ganti-dengan-string-acak-panjang"
 
 # Opsional: folder penyimpanan file upload PDF (default: ./storage)
 # STORAGE_DIR="storage"
 ```
 
-> Jika belum memiliki PostgreSQL terpasang di perangkat, Anda bisa memakai layanan cloud (Supabase/Neon) atau menjalankan PostgreSQL lewat Docker dengan `POSTGRES_USER`, `POSTGRES_PASSWORD`, dan `POSTGRES_DB` sesuai `DATABASE_URL` Anda.
-
-### 4. Generate Prisma Client & Jalankan Migrasi
+**4. Generate Prisma Client & jalankan migrasi**
 
 ```bash
 bunx prisma generate
 bunx prisma migrate deploy
 ```
 
-### 5. Isi Data Awal (Seeder)
-
-Jalankan seeder untuk mengisi akun admin awal dan data contoh (4 jadwal ibadah, 2 warta PDF beserta file fisik di `./storage/warta/`, dan 4 data pendaftaran kartu jemaat):
+**5. Isi data awal (opsional, disarankan)**
 
 ```bash
 bun run db:seed
 ```
 
-Akun admin awal yang dibuat oleh seeder:
-- **Email:** `admin@jcbpermata.org` (override via `SEED_ADMIN_EMAIL`)
-- **Password:** `AdminJcb123!` (override via `SEED_ADMIN_PASSWORD`)
+Seeder membuat akun admin awal, 4 jadwal ibadah, 2 warta PDF (file fisik di `./storage/warta/`), dan 4 data pendaftaran kartu jemaat:
+- **Email:** `admin@jcbpermata.org` (ubah lewat `SEED_ADMIN_EMAIL`)
+- **Password:** `AdminJcb123!` (ubah lewat `SEED_ADMIN_PASSWORD`)
 - **Role:** `SUPER_ADMIN`
 
-> Seeder bersifat **idempoten** (aman dijalankan ulang tanpa menduplikasi data). Jika ingin mereset data contoh jadwal, warta, dan kartu jemaat ke kondisi awal:
-> ```bash
-> bun run db:seed -- --reset
-> ```
+Seeder idempoten (tidak menduplikasi data). Untuk mengembalikan data contoh ke kondisi awal: `bun run db:seed -- --reset`.
 
-### 6. Jalankan Server Development
+**6. Jalankan**
 
 ```bash
 bun run dev
 ```
 
-Buka [http://localhost:3000](http://localhost:3000) untuk portal publik, atau [http://localhost:3000/admin](http://localhost:3000/admin) untuk panel admin.
+Buka http://localhost:3000 (portal publik) dan http://localhost:3000/admin (panel admin).
+
+Untuk menjalankan build production secara lokal: `bun run build && bun run start`.
 
 ---
 

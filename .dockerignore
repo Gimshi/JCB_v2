@@ -1,0 +1,26 @@
+node_modules
+.next
+out
+build
+coverage
+storage
+.git
+.github
+.vscode
+.idea
+.claude
+graphify-out
+stitch
+npm-debug.log*
+*.log
+.DS_Store
+
+# secret / konfigurasi lokal
+.env
+.env.*
+!.env.example
+
+# file docker sendiri tidak perlu masuk build context
+Dockerfile
+docker-compose*.yml
+.dockerignore
