@@ -2,20 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  CreditCard,
-  CalendarDays,
-  CalendarRange,
-  Wallet,
-  FileText,
-  BookOpen,
-} from "lucide-react";
+import { LayoutDashboard, CreditCard, CalendarDays, FileText, BookOpen } from "lucide-react";
 
 const LINKS = [
   { href: "/admin", label: "Ringkasan", Icon: LayoutDashboard },
-  { href: "/admin/acara", label: "Manajemen Acara", Icon: CalendarRange },
-  { href: "/admin/keuangan", label: "Keuangan", Icon: Wallet },
   { href: "/admin/kartu-jemaat", label: "Kartu Jemaat", Icon: CreditCard },
   { href: "/admin/jadwal-ibadah", label: "Jadwal Ibadah", Icon: CalendarDays },
   { href: "/admin/warta", label: "Warta Jemaat", Icon: FileText },
