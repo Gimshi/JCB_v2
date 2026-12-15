@@ -22,7 +22,7 @@ export default function MemberRequests({ initial }: { initial: MemberCardRequest
         if (!q) return true;
         return (
           i.fullName.toLowerCase().includes(q) ||
-          i.phone.toLowerCase().includes(q) ||
+          i.waNumber.toLowerCase().includes(q) ||
           (i.cardNumber || "").toLowerCase().includes(q)
         );
       });

@@ -61,7 +61,7 @@ function downloadCardAsPng(req: MemberCardRequest) {
   ctx.fillStyle = "#c8c6c5";
   ctx.font = "400 22px sans-serif";
   ctx.fillText(`Lahir: ${formatShortDate(req.birthDate)}`, 64, 368);
-  ctx.fillText(req.address.slice(0, 48), 64, 400);
+  ctx.fillText(req.residence.slice(0, 48), 64, 400);
 
   // Divider
   ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
@@ -121,7 +121,7 @@ function printCardAsPdf(req: MemberCardRequest) {
           <div>
             <p class="name">${req.fullName}</p>
             <p class="sub">Lahir: ${formatShortDate(req.birthDate)}</p>
-            <p class="sub">${req.address}</p>
+            <p class="sub">${req.residence}</p>
           </div>
           <div class="foot">
             <span class="num">${req.cardNumber || "-"}</span>
@@ -140,7 +140,7 @@ export default function MemberCardPreviewModal({
   onClose,
 }: MemberCardPreviewModalProps) {
   const waHref = request
-    ? `https://wa.me/${normalizeWhatsappNumber(request.phone)}?text=${encodeURIComponent(
+    ? `https://wa.me/${normalizeWhatsappNumber(request.waNumber)}?text=${encodeURIComponent(
         `Shalom ${request.fullName}, pengajuan Kartu Jemaat JCB Permata Anda telah disetujui dengan Nomor Kartu: ${request.cardNumber || "-"}. Tuhan memberkati.`
       )}`
     : "#";
@@ -160,17 +160,17 @@ export default function MemberCardPreviewModal({
             data={{
               fullName: request.fullName,
               birthDate: request.birthDate,
-              address: request.address,
-              cardNumber: request.cardNumber,
+              address: request.residence,
+              cardNumber: request.cardNumber ?? undefined,
             }}
           />
 
           <div className="rounded-xl bg-surface-container-low border border-outline-variant/30 p-3.5 text-xs text-secondary space-y-1">
             <p>
-              <span className="font-semibold text-on-surface">Nomor WA:</span> {request.phone}
+              <span className="font-semibold text-on-surface">Nomor WA:</span> {request.waNumber}
             </p>
             <p>
-              <span className="font-semibold text-on-surface">Alamat:</span> {request.address}
+              <span className="font-semibold text-on-surface">Tempat Tinggal:</span> {request.residence}
             </p>
           </div>
 

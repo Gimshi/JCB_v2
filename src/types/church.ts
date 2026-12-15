@@ -10,13 +10,15 @@ export type WorshipCategory =
 export interface MemberCardRequest {
   id: string;
   fullName: string;
-  birthPlace: string;
   birthDate: string; // YYYY-MM-DD
-  phone: string;
-  address: string;
+  waNumber: string; // format ternormalisasi: 628...
+  residence: string;
   status: RequestStatus;
-  cardNumber?: string;
-  rejectReason?: string;
+  cardNumber?: string | null;
+  cardToken?: string | null;
+  cardUrl?: string | null;
+  rejectReason?: string | null;
+  approvedAt?: string | null;
   submittedAt: string; // YYYY-MM-DD
 }
 
@@ -35,9 +37,11 @@ export interface Bulletin {
   title: string;
   publishedAt: string; // YYYY-MM-DD
   fileName: string;
+  fileSize?: number;
   fileSizeKb: number;
+  mimeType?: string;
   fileUrl?: string;
-  summary?: string;
+  summary?: string | null;
 }
 
 export interface Devotional {

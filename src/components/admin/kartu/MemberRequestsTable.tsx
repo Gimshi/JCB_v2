@@ -79,21 +79,21 @@ export default function MemberRequestsTable({
                   <td className="py-4 px-5 min-w-[200px]">
                     <p className="font-serif text-base text-primary">{r.fullName}</p>
                     <p className="text-xs text-secondary mt-0.5">
-                      {r.birthPlace}, {formatShortDate(r.birthDate)}
+                      Lahir: {formatShortDate(r.birthDate)}
                     </p>
                   </td>
 
                   <td className="py-4 px-4 min-w-[210px] space-y-1">
                     <a
-                      href={`https://wa.me/${normalizeWhatsappNumber(r.phone)}`}
+                      href={`https://wa.me/${normalizeWhatsappNumber(r.waNumber)}`}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
-                      <span>{r.phone}</span>
+                      <span>{r.waNumber}</span>
                     </a>
-                    <p className="text-xs text-secondary line-clamp-1">{r.address}</p>
+                    <p className="text-xs text-secondary line-clamp-1">{r.residence}</p>
                   </td>
 
                   <td className="py-4 px-4 whitespace-nowrap text-xs text-secondary">
