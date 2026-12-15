@@ -139,9 +139,13 @@ export default function MemberCardPreviewModal({
   request,
   onClose,
 }: MemberCardPreviewModalProps) {
+  const cardPublicPath = request?.cardToken ? `/kartu/${request.cardToken}` : "";
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const cardPublicUrl = cardPublicPath ? `${origin}${cardPublicPath}` : "";
+
   const waHref = request
     ? `https://wa.me/${normalizeWhatsappNumber(request.waNumber)}?text=${encodeURIComponent(
-        `Shalom ${request.fullName}, pengajuan Kartu Jemaat JCB Permata Anda telah disetujui dengan Nomor Kartu: ${request.cardNumber || "-"}. Tuhan memberkati.`
+        `Shalom ${request.fullName}, pengajuan Kartu Jemaat JCB Permata Anda telah disetujui dengan Nomor Kartu: ${request.cardNumber || "-"}.${cardPublicUrl ? ` Buka kartu digital Anda di: ${cardPublicUrl}` : ""} Tuhan memberkati.`
       )}`
     : "#";
 

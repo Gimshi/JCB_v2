@@ -1,7 +1,10 @@
 import WartaPortal from "@/components/public/warta/WartaPortal";
-import { MOCK_BULLETINS } from "@/services/mockChurchData";
+import { listBulletins } from "@/services/bulletinService";
 
-export default function WartaPage() {
+export const dynamic = "force-dynamic";
+
+export default async function WartaPage() {
+  const { items } = await listBulletins({ page: 1, pageSize: 50, q: undefined });
   return (
     <div className="flex flex-col w-full">
       {/* Header */}
@@ -23,7 +26,7 @@ export default function WartaPage() {
       {/* Content */}
       <section className="w-full bg-surface py-8 md:py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
-          <WartaPortal bulletins={MOCK_BULLETINS} />
+          <WartaPortal bulletins={items} />
         </div>
       </section>
     </div>

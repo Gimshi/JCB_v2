@@ -4,18 +4,18 @@ import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { CheckCircle2, Phone } from "lucide-react";
+import { AlertCircle, CheckCircle2, Phone } from "lucide-react";
 import MemberCardTemplate from "@/components/shared/MemberCardTemplate";
 
 const schema = z.object({
   fullName: z.string().trim().min(3, "Nama lengkap minimal 3 karakter."),
   birthDate: z.string().min(1, "Tanggal lahir wajib diisi."),
-  address: z.string().trim().min(8, "Tempat tinggal minimal 8 karakter."),
+  address: z.string().trim().min(3, "Tempat tinggal minimal 3 karakter."),
   phone: z
     .string()
     .trim()
     .regex(
-      /^(08|628|\+628)\d{8,12}$/,
+      /^(08|628|\+628)\d{7,12}$/,
       "Gunakan format nomor WhatsApp aktif (contoh: 081234567890 atau 6281234567890)."
     ),
 });
@@ -26,7 +26,8 @@ export default function MemberRegistrationForm() {
   const [submittedData, setSubmittedData] = useState<(FormValues & { reqCode: string }) | null>(
     null
   );
-  const [submissionCount, setSubmissionCount] = useState(1);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const {
     register,
@@ -46,11 +47,37 @@ export default function MemberRegistrationForm() {
 
   const liveValues = useWatch({ control });
 
-  function onSubmit(values: FormValues) {
-    const reqCode = `2026-12-${String(submissionCount).padStart(2, "0")}`;
-    setSubmissionCount((c) => c + 1);
-    setSubmittedData({ ...values, reqCode });
-    reset();
+  async function onSubmit(values: FormValues) {
+    setSubmitError("");
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/kartu-jemaat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: values.fullName,
+          birthDate: values.birthDate,
+          residence: values.address,
+          waNumber: values.phone,
+        }),
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        data?: { id: string };
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.ok || !json.data) {
+        setSubmitError(json.error?.message || "Gagal mengirim pengajuan kartu jemaat.");
+        return;
+      }
+
+      setSubmittedData({ ...values, reqCode: json.data.id });
+      reset();
+    } catch {
+      setSubmitError("Terjadi gangguan koneksi. Silakan coba lagi.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const inputClass =
@@ -125,6 +152,16 @@ export default function MemberRegistrationForm() {
               </span>
             </div>
 
+            {submitError && (
+              <div
+                role="alert"
+                className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800 flex items-center gap-2"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{submitError}</span>
+              </div>
+            )}
+
             <label className="block space-y-1.5 text-xs font-semibold text-secondary">
               <span>
                 Nama Lengkap <span className="text-red-700">*</span>
@@ -192,9 +229,10 @@ export default function MemberRegistrationForm() {
 
             <button
               type="submit"
-              className="w-full py-3 min-h-[46px] rounded-xl bg-primary text-on-primary text-xs font-semibold uppercase tracking-wider hover:bg-primary-container transition-colors"
+              disabled={submitting}
+              className="w-full py-3 min-h-[46px] rounded-xl bg-primary text-on-primary text-xs font-semibold uppercase tracking-wider disabled:opacity-50 hover:bg-primary-container transition-colors"
             >
-              Kirim Pengajuan Kartu Jemaat
+              {submitting ? "Mengirim..." : "Kirim Pengajuan Kartu Jemaat"}
             </button>
           </form>
         )}

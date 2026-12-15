@@ -1,7 +1,14 @@
-import { PrismaClient, WorshipCategory } from "@prisma/client";
+import { randomBytes, scryptSync } from "node:crypto";
+import { PrismaClient, Role, WorshipCategory } from "@prisma/client";
 import { storage } from "../src/lib/storage";
 
 const prisma = new PrismaClient();
+
+function hashPassword(plain: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const hash = scryptSync(plain, salt, 64).toString("hex");
+  return `scrypt$${salt}$${hash}`;
+}
 
 function buildSamplePdf(title: string, subtitle: string): Uint8Array {
   const safeTitle = title.replace(/[()\\]/g, "");
@@ -190,6 +197,20 @@ async function main() {
   } else {
     console.log(`[seed] Kartu jemaat dilewati (${memberCount} sudah ada).`);
   }
+
+  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@jcbpermata.org";
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "AdminJcb123!";
+  await prisma.user.upsert({
+    where: { email: adminEmail },
+    create: {
+      email: adminEmail,
+      name: "Super Admin JCB Permata",
+      role: Role.SUPER_ADMIN,
+      passwordHash: hashPassword(adminPassword),
+    },
+    update: {},
+  });
+  console.log(`[seed] Akun admin tersedia: ${adminEmail} (role: SUPER_ADMIN).`);
 }
 
 main()

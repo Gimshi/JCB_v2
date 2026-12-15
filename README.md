@@ -1,163 +1,154 @@
-# JCB Church Website (v2)
+# JCB Permata — Website & Portal Jemaat (v2)
 
-Website resmi sistem informasi dan portal jemaat Gereja (JCB) yang dibangun menggunakan **Next.js App Router**, **Tailwind CSS**, dan **Prisma ORM** (PostgreSQL).
-
----
-
-## 📋 Fitur Utama
-
-- **Portal Publik (Jemaat):**
-  - **Landing Page:** Informasi gereja, tayangan ibadah, persembahan/donasi, dan lokasi campus.
-  - **Jadwal Acara & Ibadah:** Daftar kegiatan dan ibadah raya.
-  - **Warta & Pengumuman:** Informasi berita terkini seputar jemaat.
-  - **Persembahan & Memberi:** Informasi rekening & QRIS persembahan/kolekte.
-- **Admin & Management Portal (In Development):**
-  - Kelola Jadwal & Acara Gereja.
-  - Pencatatan Transaksi & Kas Keuangan Gereja (Kas Utama, Kas Diakonia, Kas Pembangunan).
-  - RBAC (*Role-Based Access Control*): `SUPER_ADMIN`, `ADMIN_ACARA`, `BENDAHARA`.
+Website resmi sistem informasi, warta PDF, jadwal ibadah, dan pendaftaran kartu jemaat **Gereja Kasih Anugerah JCB Permata**, dibangun dengan **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS 4**, dan **Prisma 6 (PostgreSQL)**.
 
 ---
 
-## 🛠️ Tech Stack
+## Fitur Utama
 
-- **Framework:** Next.js (App Router, React Server Components)
-- **Styling:** Tailwind CSS
-- **Language:** TypeScript
-- **Database & ORM:** PostgreSQL / Prisma ORM
-- **Package Manager:** Bun (direkomendasikan) / npm / pnpm / yarn
-
----
-
-## 🚀 Panduan Memulai (Getting Started)
-
-### 1. Prasyarat System
-
-Pastikan perangkat Anda sudah terinstall:
-- [Node.js](https://nodejs.org/) (v18.x atau lebih baru)
-- [Bun](https://bun.sh/) (Opsional tapi direkomendasikan, atau gunakan `npm`)
-- [PostgreSQL](https://www.postgresql.org/) (Bisa menggunakan PostgreSQL Lokal, Supabase, atau Neon DB)
+- **Portal Publik (Jemaat)**
+  - **Beranda & Jadwal Ibadah (`/`, `/ibadah`):** Jadwal ibadah per kategori (`Ibadah Raya`, `Youth & Pemuda`, `Anak & Keluarga`, `Doa & Puasa`) langsung dari database.
+  - **Warta Jemaat PDF (`/warta`):** Edisi terbaru, arsip pencarian, pembaca PDF langsung di browser (*inline*), dan tombol unduh (`?download=1`).
+  - **Pendaftaran Kartu Jemaat (`/kartu-jemaat`):** Form pendaftaran (`Nama Lengkap`, `Tanggal Lahir`, `Tempat Tinggal`, `Nomor WA`) dengan validasi, normalisasi WA (`628...`), rate limit, dan live preview kartu.
+  - **Kartu Digital Publik (`/kartu/[token]`):** Halaman kartu resmi yang dibagikan via WhatsApp (tanpa menampilkan nomor WA).
+- **Portal Admin (`/admin`)**
+  - **Kelola Jadwal Ibadah (`/admin/jadwal-ibadah`):** CRUD jadwal dengan zona waktu WIB (`Asia/Jakarta`).
+  - **Kelola Warta PDF (`/admin/warta`):** Upload, edit metadata/ganti file, dan hapus PDF (validasi MIME + magic bytes `%PDF-`, maks. 10 MB) dengan pembersihan file di storage.
+  - **Verifikasi Kartu Jemaat (`/admin/kartu-jemaat`):** Filter status, pencarian, Approve (generator nomor bulanan atomik `YYYY-MM-NN`, kuota 99/bulan), Reject dengan alasan, pratinjau PNG/PDF, dan kirim link kartu via WhatsApp.
 
 ---
 
-### 2. Install Dependencies
+## Tech Stack
 
-Jalankan perintah berikut pada terminal di folder proyek:
+- **Framework:** Next.js 16 (App Router, Server Components, Server Actions, Route Handlers)
+- **UI & Styling:** React 19, Tailwind CSS 4, Lucide Icons
+- **Validasi:** React Hook Form + Zod v4
+- **Database & ORM:** PostgreSQL 16 + Prisma 6
+- **Runtime & Package Manager:** Bun (`bun@1.4+`)
 
-Menggunakan **Bun**:
+---
+
+## Setup Awal (Dari Clone Baru)
+
+Ikuti langkah berikut secara berurutan saat pertama kali menjalankan proyek di mesin baru:
+
+### 1. Prasyarat
+
+Pastikan sudah terpasang:
+- [Bun](https://bun.sh/) (wajib direkomendasikan)
+- [PostgreSQL](https://www.postgresql.org/) atau [Docker](https://www.docker.com/) untuk menjalankan container PostgreSQL
+
+### 2. Clone & Install Dependencies
+
 ```bash
+git clone <url-repo>
+cd JCB_v2
 bun install
 ```
 
-Atau menggunakan **npm**:
-```bash
-npm install
-```
+### 3. Konfigurasi `.env`
 
----
-
-### 3. Konfigurasi Environment Variables (`.env`)
-
-Salin file `.env.example` menjadi `.env`:
+Salin file contoh environment variable:
 
 ```bash
 cp .env.example .env
 ```
 
-Buka file `.env` dan sesuaikan nilainya:
+Buka `.env` dan sesuaikan nilainya dengan database PostgreSQL yang dipakai (PostgreSQL lokal, Supabase, Neon, atau Docker):
 
 ```env
-# URL Koneksi PostgreSQL
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/jcb_church?schema=public"
+# Sesuaikan user, password, host, dan nama database PostgreSQL Anda
+DATABASE_URL="postgresql://<user>:<password>@localhost:5432/<nama_database>?schema=public"
 
-# NextAuth / Auth Secret
-NEXTAUTH_SECRET="your-super-secret-jwt-key-replace-in-production"
-NEXTAUTH_URL="http://localhost:3000"
+# Kunci sementara untuk proteksi endpoint admin (/api/admin/* & mutasi /api/*)
+ADMIN_API_KEY="ganti-dengan-string-acak-panjang"
+
+# Opsional: folder penyimpanan file upload PDF (default: ./storage)
+# STORAGE_DIR="storage"
 ```
 
----
+> Jika belum memiliki PostgreSQL terpasang di perangkat, Anda bisa memakai layanan cloud (Supabase/Neon) atau menjalankan PostgreSQL lewat Docker dengan `POSTGRES_USER`, `POSTGRES_PASSWORD`, dan `POSTGRES_DB` sesuai `DATABASE_URL` Anda.
 
-### 4. Setup Database & Prisma ORM
+### 4. Generate Prisma Client & Jalankan Migrasi
 
-Generate Prisma Client dan Push Schema ke database PostgreSQL:
-
-Menggunakan **Bun**:
 ```bash
-# Generate Prisma Client
 bunx prisma generate
-
-# Synchronize schema ke database (Development)
-bunx prisma db push
+bunx prisma migrate deploy
 ```
 
-Atau menggunakan **npx**:
+### 5. Isi Data Awal (Seeder)
+
+Jalankan seeder untuk mengisi akun admin awal dan data contoh (4 jadwal ibadah, 2 warta PDF beserta file fisik di `./storage/warta/`, dan 4 data pendaftaran kartu jemaat):
+
 ```bash
-npx prisma generate
-npx prisma db push
+bun run db:seed
 ```
 
-*(Opsional)* Untuk melihat dan mengelola isi database melalui browser interface:
+Akun admin awal yang dibuat oleh seeder:
+- **Email:** `admin@jcbpermata.org` (override via `SEED_ADMIN_EMAIL`)
+- **Password:** `AdminJcb123!` (override via `SEED_ADMIN_PASSWORD`)
+- **Role:** `SUPER_ADMIN`
+
+> Seeder bersifat **idempoten** (aman dijalankan ulang tanpa menduplikasi data). Jika ingin mereset data contoh jadwal, warta, dan kartu jemaat ke kondisi awal:
+> ```bash
+> bun run db:seed -- --reset
+> ```
+
+### 6. Jalankan Server Development
+
 ```bash
-bunx prisma studio
+bun run dev
 ```
+
+Buka [http://localhost:3000](http://localhost:3000) untuk portal publik, atau [http://localhost:3000/admin](http://localhost:3000/admin) untuk panel admin.
 
 ---
 
-### 5. Jalankan Local Development Server
-
-Jalankan server pengembang:
-
-Menggunakan **Bun**:
-```bash
-bun dev
-```
-
-Atau menggunakan **npm**:
-```bash
-npm run dev
-```
-
-Buka [http://localhost:3000](http://localhost:3000) pada browser Anda untuk melihat hasilnya.
-
----
-
-## 📜 Perintah yang Tersedia (Available Scripts)
+## Perintah yang Tersedia
 
 | Perintah | Deskripsi |
 | :--- | :--- |
-| `bun dev` / `npm run dev` | Menjalankan aplikasi di mode pengembangan (`http://localhost:3000`) |
-| `bun run build` / `npm run build` | Membuat *production build* aplikasi |
-| `bun start` / `npm start` | Menjalankan aplikasi versi *production build* |
-| `bun run lint` / `npm run lint` | Menjalankan linter ESLint untuk mengecek kualitas kode |
-| `bunx prisma studio` | Membuka UI web Prisma Studio untuk mengelola data di database |
+| `bun run dev` | Menjalankan server pengembangan (`http://localhost:3000`) |
+| `bun run build` | Build aplikasi mode server (aktifkan `STATIC_EXPORT=1` hanya untuk export statis) |
+| `bun run start` | Menjalankan hasil production build |
+| `bun run lint` | Menjalankan ESLint |
+| `bunx tsc --noEmit` | Pengecekan tipe TypeScript strict |
+| `bun run db:seed` | Mengisi akun admin awal dan data contoh |
+| `bunx prisma studio` | Membuka UI web Prisma Studio untuk melihat isi database |
 
 ---
 
-## 📁 Struktur Folder Utama
+## Struktur Folder Utama
 
 ```text
-jcbv2/
-├── prisma/               # Schema Prisma DB & Migrasi
-├── public/               # Aset statis (gambar, logo, icon)
+JCB_v2/
+├── prisma/
+│   ├── migrations/       # Migrasi SQL PostgreSQL
+│   ├── schema.prisma     # Skema database Prisma
+│   └── seed.ts           # Seeder akun admin & data contoh
+├── storage/              # Penyimpanan file lokal (di-gitignore)
 ├── src/
-│   ├── app/              # Next.js App Router (Pages & Layouts)
-│   │   ├── (auth)/       # Halaman Autentikasi
-│   │   ├── (public)/     # Halaman Publik (Jemaat)
-│   │   └── (admin)/      # Dashboard Internal Admin & Bendahara
-│   ├── components/       # UI Components (Reusable components)
-│   ├── lib/              # Konfigurasi Client (Prisma, Auth)
-│   ├── services/         # Server Actions & Query Logic
-│   ├── types/            # TypeScript Interface & Type Definitions
-│   └── utils/            # Helper Functions (Format Rupiah, Date, dsb.)
-├── ARCHITECTURE.md       # Arsitektur detail sistem
-├── PRD.md                # Product Requirements Document
-├── AGENTS.md             # Panduan standar koding untuk AI Agent
-└── README.md             # Dokumentasi dan panduan menjalankan aplikasi
+│   ├── actions/          # Next.js Server Actions (mutasi UI admin)
+│   ├── app/
+│   │   ├── (public)/     # Halaman publik jemaat & /kartu/[token]
+│   │   ├── (admin)/      # Dashboard & manajemen admin
+│   │   └── api/          # Route Handlers (/api/jadwal-ibadah, /api/warta, /api/kartu-jemaat, dll.)
+│   ├── components/       # Komponen UI publik, admin, dan shared
+│   ├── lib/              # Helper API, guard, storage, prisma, phone, rateLimit
+│   ├── services/         # Logika bisnis & query database
+│   ├── types/            # Tipe TypeScript frontend
+│   └── validators/       # Skema validasi Zod v4
+├── BACKEND.md            # Kontrak resmi API Backend
+├── architecture.md       # Arsitektur proyek
+├── PRD.md                # Dokumen kebutuhan produk
+└── AGENTS.md             # Aturan pengembangan proyek
 ```
 
 ---
 
-## 🔗 Dokumentasi Terkait
+## Dokumentasi Terkait
 
-- [ARCHITECTURE.md](file:///c:/Users/Acer/Documents/JCB/jcbv2/architecture.md) — Penjelasan arsitektur proyek dan struktur modul.
-- [PRD.md](file:///c:/Users/Acer/Documents/JCB/jcbv2/PRD.md) — Lingkup fitur dan hak akses pengguna (RBAC).
-- [AGENTS.md](file:///c:/Users/Acer/Documents/JCB/jcbv2/AGENTS.md) — Aturan koding dan panduan AI Agent.
+- [BACKEND.md](./BACKEND.md) — Kontrak endpoint API, format respons, dan daftar kode error.
+- [architecture.md](./architecture.md) — Arsitektur proyek.
+- [PRD.md](./PRD.md) — Lingkup fitur dan aturan akses.
+- [AGENTS.md](./AGENTS.md) — Aturan koding proyek.

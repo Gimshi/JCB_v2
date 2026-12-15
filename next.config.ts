@@ -6,7 +6,15 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const isStaticExport = process.env.STATIC_EXPORT === "1";
 
 const nextConfig: NextConfig = {
-  ...(isStaticExport ? { output: "export" as const } : {}),
+  ...(isStaticExport
+    ? { output: "export" as const }
+    : {
+        experimental: {
+          serverActions: {
+            bodySizeLimit: "11mb",
+          },
+        },
+      }),
   images: {
     unoptimized: true,
   },

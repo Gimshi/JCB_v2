@@ -1,10 +1,18 @@
 import Link from "next/link";
 import { ServiceSelector } from "@/components/public/ServiceSelector";
 import ScheduleCategorySection from "@/components/public/jadwal/ScheduleCategorySection";
-import { MOCK_WORSHIP_SCHEDULES } from "@/services/mockChurchData";
+import { listSchedules } from "@/services/worshipService";
+import type { WorshipCategory, WorshipSchedule } from "@/types";
 import { Church, ArrowUpRight, ArrowRight, Star } from "lucide-react";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const rows = await listSchedules({ all: "0", limit: 100 });
+  const schedules: WorshipSchedule[] = rows.map((row) => ({
+    ...row,
+    category: row.category as WorshipCategory,
+  }));
   return (
     <div className="flex flex-col w-full">
       {/* ========================================== */}
@@ -145,7 +153,7 @@ export default function HomePage() {
       {/* ========================================== */}
       {/* 2.5. JADWAL IBADAH PER KATEGORI */}
       {/* ========================================== */}
-      <ScheduleCategorySection schedules={MOCK_WORSHIP_SCHEDULES} />
+      <ScheduleCategorySection schedules={schedules} />
 
       {/* ========================================== */}
       {/* 3. TRIPLE ROUNDED CARDS SECTION */}

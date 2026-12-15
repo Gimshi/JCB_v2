@@ -17,8 +17,9 @@ export function formatFileSize(kb: number): string {
 
 export function triggerBulletinDownload(bulletin: Bulletin) {
   if (bulletin.fileUrl) {
+    const separator = bulletin.fileUrl.includes("?") ? "&" : "?";
     const link = document.createElement("a");
-    link.href = bulletin.fileUrl;
+    link.href = `${bulletin.fileUrl}${separator}download=1`;
     link.download = bulletin.fileName;
     document.body.appendChild(link);
     link.click();

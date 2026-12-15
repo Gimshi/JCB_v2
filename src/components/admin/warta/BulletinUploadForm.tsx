@@ -11,6 +11,7 @@ export interface BulletinFormPayload {
   title: string;
   publishedAt: string;
   summary: string;
+  file: File | null;
   fileName: string;
   fileSizeKb: number;
   fileUrl?: string;
@@ -18,12 +19,14 @@ export interface BulletinFormPayload {
 
 interface BulletinUploadFormProps {
   editingItem: Bulletin | null;
+  submitting?: boolean;
   onCancelEdit: () => void;
-  onSave: (payload: BulletinFormPayload, editingId: string | null) => void;
+  onSave: (payload: BulletinFormPayload, editingId: string | null) => Promise<boolean | void> | boolean | void;
 }
 
 export default function BulletinUploadForm({
   editingItem,
+  submitting = false,
   onCancelEdit,
   onSave,
 }: BulletinUploadFormProps) {
@@ -54,12 +57,12 @@ export default function BulletinUploadForm({
     setSelectedFile(file);
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setFormError("");
 
-    if (title.trim().length < 3) {
-      setFormError("Judul warta wajib diisi (minimal 3 karakter).");
+    if (title.trim().length < 1) {
+      setFormError("Judul warta wajib diisi.");
       return;
     }
     if (!publishedAt) {
@@ -71,17 +74,18 @@ export default function BulletinUploadForm({
       return;
     }
 
-    const fileUrl = selectedFile ? URL.createObjectURL(selectedFile) : editingItem?.fileUrl;
+    const fileUrl = editingItem?.fileUrl;
     const fileName = selectedFile ? selectedFile.name : editingItem?.fileName || "warta.pdf";
     const fileSizeKb = selectedFile
       ? Math.max(1, Math.round(selectedFile.size / 1024))
       : editingItem?.fileSizeKb || 0;
 
-    onSave(
+    const ok = await onSave(
       {
         title: title.trim(),
         publishedAt,
         summary: summary.trim(),
+        file: selectedFile,
         fileName,
         fileSizeKb,
         fileUrl,
@@ -89,7 +93,7 @@ export default function BulletinUploadForm({
       editingItem?.id ?? null
     );
 
-    if (!editingItem) {
+    if (ok !== false && !editingItem) {
       setTitle("");
       setPublishedAt("");
       setSummary("");
@@ -236,10 +240,17 @@ export default function BulletinUploadForm({
       <div className="flex items-center gap-2 pt-1">
         <button
           type="submit"
-          className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 min-h-[44px] rounded-xl bg-primary text-on-primary text-xs font-semibold uppercase tracking-wider hover:bg-primary-container transition-colors"
+          disabled={submitting}
+          className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 min-h-[44px] rounded-xl bg-primary text-on-primary text-xs font-semibold uppercase tracking-wider disabled:opacity-50 hover:bg-primary-container transition-colors"
         >
           <Upload className="w-4 h-4" />
-          <span>{editingItem ? "Simpan Perubahan" : "Upload Warta"}</span>
+          <span>
+            {submitting
+              ? "Menyimpan..."
+              : editingItem
+                ? "Simpan Perubahan"
+                : "Upload Warta"}
+          </span>
         </button>
         {editingItem && (
           <button
