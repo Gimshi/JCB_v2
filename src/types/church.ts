@@ -1,6 +1,12 @@
 export type RequestStatus = "PENDING" | "APPROVED" | "REJECTED";
 export type PublishStatus = "DRAFT" | "PUBLISHED";
 
+export type WorshipCategory =
+  | "Ibadah Raya"
+  | "Youth & Pemuda"
+  | "Anak & Keluarga"
+  | "Doa & Puasa";
+
 export interface MemberCardRequest {
   id: string;
   fullName: string;
@@ -16,6 +22,8 @@ export interface MemberCardRequest {
 
 export interface WorshipSchedule {
   id: string;
+  title?: string;
+  category?: WorshipCategory;
   date: string; // YYYY-MM-DD
   time: string; // HH:mm
   location: string;
@@ -28,6 +36,8 @@ export interface Bulletin {
   publishedAt: string; // YYYY-MM-DD
   fileName: string;
   fileSizeKb: number;
+  fileUrl?: string;
+  summary?: string;
 }
 
 export interface Devotional {

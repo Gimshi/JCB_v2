@@ -40,20 +40,84 @@ export const MOCK_MEMBER_REQUESTS: MemberCardRequest[] = [
     phone: "080000000000",
     address: "-",
     status: "REJECTED",
-    rejectReason: "Data tidak lengkap / terindikasi duplikat.",
+    rejectReason: "Data tidak lengkap atau terindikasi duplikat.",
     submittedAt: "2026-12-02",
   },
 ];
 
 export const MOCK_WORSHIP_SCHEDULES: WorshipSchedule[] = [
-  { id: "ws-1", date: "2026-12-13", time: "08:00", location: "Aula Utama JCB", speaker: "Pdt. Samuel Wijaya" },
-  { id: "ws-2", date: "2026-12-13", time: "17:00", location: "Aula Utama JCB", speaker: "Ps. Rebecca Tan" },
-  { id: "ws-3", date: "2026-12-20", time: "08:00", location: "Aula Utama JCB", speaker: "Pdt. Samuel Wijaya" },
+  {
+    id: "ws-1",
+    title: "Kebaktian Umum 1 (Pagi)",
+    category: "Ibadah Raya",
+    date: "2026-12-20",
+    time: "08:00",
+    location: "Aula Utama JCB Permata",
+    speaker: "Pdt. Samuel Wijaya",
+  },
+  {
+    id: "ws-2",
+    title: "Kebaktian Umum 2 (Sore)",
+    category: "Ibadah Raya",
+    date: "2026-12-20",
+    time: "17:00",
+    location: "Aula Utama JCB Permata",
+    speaker: "Ps. Rebecca Tan",
+  },
+  {
+    id: "ws-3",
+    title: "Youth Night Fellowship",
+    category: "Youth & Pemuda",
+    date: "2026-12-19",
+    time: "18:30",
+    location: "Ruang Youth Lt. 2",
+    speaker: "Ev. Jonathan Pratama",
+  },
+  {
+    id: "ws-4",
+    title: "Sekolah Minggu & Kelas Tunas",
+    category: "Anak & Keluarga",
+    date: "2026-12-20",
+    time: "09:30",
+    location: "Ruang Anak Lt. 1",
+    speaker: "Kak Ester & Tim Anak",
+  },
+  {
+    id: "ws-5",
+    title: "Menara Doa Fajar Bersama",
+    category: "Doa & Puasa",
+    date: "2026-12-23",
+    time: "05:30",
+    location: "Kapel Doa JCB Permata",
+    speaker: "Pdt. Hendra Gunawan",
+  },
 ];
 
 export const MOCK_BULLETINS: Bulletin[] = [
-  { id: "bl-1", title: "Warta Jemaat Minggu 2 Desember 2026", publishedAt: "2026-12-06", fileName: "warta-2026-12-06.pdf", fileSizeKb: 842 },
-  { id: "bl-2", title: "Warta Jemaat Minggu 1 Desember 2026", publishedAt: "2026-11-29", fileName: "warta-2026-11-29.pdf", fileSizeKb: 790 },
+  {
+    id: "bl-1",
+    title: "Warta Jemaat Minggu II Desember 2026",
+    publishedAt: "2026-12-13",
+    fileName: "warta-2026-12-13.pdf",
+    fileSizeKb: 842,
+    summary: "Jadwal Ibadah Natal, pendaftaran baptisan gelombang I, dan jadwal pelayanan komsel.",
+  },
+  {
+    id: "bl-2",
+    title: "Warta Jemaat Minggu I Desember 2026",
+    publishedAt: "2026-12-06",
+    fileName: "warta-2026-12-06.pdf",
+    fileSizeKb: 790,
+    summary: "Persiapan panitia Natal, jadwal kelas penyerahan anak, dan aksi donor darah.",
+  },
+  {
+    id: "bl-3",
+    title: "Warta Jemaat Akhir November 2026",
+    publishedAt: "2026-11-29",
+    fileName: "warta-2026-11-29.pdf",
+    fileSizeKb: 715,
+    summary: "Rangkuman ibadah syukur November, info kelas baptisan, dan jadwal doa syafaat.",
+  },
 ];
 
 export const MOCK_DEVOTIONALS: Devotional[] = [
