@@ -3,16 +3,14 @@ import { formatShortDate } from "@/utils/date";
 
 export interface MemberCardData {
   fullName: string;
-  birthPlace?: string;
   birthDate?: string;
+  address?: string;
   cardNumber?: string;
 }
 
 export default function MemberCardTemplate({ data }: { data: MemberCardData }) {
-  const birthInfo =
-    data.birthPlace || data.birthDate
-      ? `${data.birthPlace || "-"}, ${data.birthDate ? formatShortDate(data.birthDate) : "-"}`
-      : "Tempat & Tanggal Lahir";
+  const birthInfo = data.birthDate ? formatShortDate(data.birthDate) : "Tanggal Lahir";
+  const addressInfo = data.address?.trim() || "Tempat Tinggal";
 
   return (
     <div className="w-full max-w-[360px] mx-auto aspect-[1.586/1] rounded-2xl bg-primary text-on-primary p-4 sm:p-6 flex flex-col justify-between shadow-lg border border-secondary-fixed/25 relative overflow-hidden">
@@ -42,15 +40,20 @@ export default function MemberCardTemplate({ data }: { data: MemberCardData }) {
         </span>
       </div>
 
-      {/* Center: Member Name */}
-      <div className="space-y-1 relative z-10 my-auto py-2">
+      {/* Center: Member Name, Birth Date & Address */}
+      <div className="space-y-1 relative z-10 my-auto py-1">
         <p className="text-[9px] uppercase tracking-[0.18em] text-on-primary-container">
           Nama Anggota
         </p>
-        <p className="font-serif text-lg sm:text-2xl leading-snug line-clamp-2">
+        <p className="font-serif text-lg sm:text-xl leading-snug line-clamp-1">
           {data.fullName.trim() || "Nama Lengkap Jemaat"}
         </p>
-        <p className="text-[11px] sm:text-xs text-on-primary-container truncate">{birthInfo}</p>
+        <p className="text-[11px] text-on-primary-container truncate">
+          Lahir: {birthInfo}
+        </p>
+        <p className="text-[11px] text-on-primary-container truncate">
+          {addressInfo}
+        </p>
       </div>
 
       {/* Bottom Row: Card Number & Status */}
@@ -60,7 +63,7 @@ export default function MemberCardTemplate({ data }: { data: MemberCardData }) {
             Nomor Kartu
           </p>
           <p className="font-mono text-xs sm:text-sm tracking-widest text-secondary-fixed">
-            {data.cardNumber || "JCB-2026-XXXXX"}
+            {data.cardNumber || "2026-12-XX"}
           </p>
         </div>
         <span className="text-[10px] font-medium text-on-primary-container">Anggota Resmi</span>

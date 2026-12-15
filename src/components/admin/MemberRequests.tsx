@@ -30,7 +30,9 @@ export default function MemberRequests({ initial }: { initial: MemberCardRequest
 
   function handleApprove(id: string) {
     const issued = items.filter((p) => p.cardNumber).length + 1;
-    const cardNumber = `JCB-2026-${String(issued).padStart(5, "0")}`;
+    const now = new Date();
+    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const cardNumber = `${ym}-${String(issued).padStart(2, "0")}`;
     const next = items.map((p) =>
       p.id === id ? { ...p, status: "APPROVED" as const, cardNumber } : p
     );

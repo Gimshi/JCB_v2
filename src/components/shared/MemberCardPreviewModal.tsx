@@ -59,8 +59,9 @@ function downloadCardAsPng(req: MemberCardRequest) {
   ctx.fillText(req.fullName, 64, 325);
 
   ctx.fillStyle = "#c8c6c5";
-  ctx.font = "400 24px sans-serif";
-  ctx.fillText(`${req.birthPlace}, ${formatShortDate(req.birthDate)}`, 64, 372);
+  ctx.font = "400 22px sans-serif";
+  ctx.fillText(`Lahir: ${formatShortDate(req.birthDate)}`, 64, 368);
+  ctx.fillText(req.address.slice(0, 48), 64, 400);
 
   // Divider
   ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
@@ -77,7 +78,7 @@ function downloadCardAsPng(req: MemberCardRequest) {
 
   ctx.fillStyle = "#ede1d1";
   ctx.font = "700 32px monospace";
-  ctx.fillText(req.cardNumber || "JCB-2026-00000", 64, 560);
+  ctx.fillText(req.cardNumber || "2026-12-00", 64, 560);
 
   ctx.textAlign = "right";
   ctx.fillStyle = "#c8c6c5";
@@ -119,7 +120,8 @@ function printCardAsPdf(req: MemberCardRequest) {
           </div>
           <div>
             <p class="name">${req.fullName}</p>
-            <p class="sub">${req.birthPlace}, ${formatShortDate(req.birthDate)}</p>
+            <p class="sub">Lahir: ${formatShortDate(req.birthDate)}</p>
+            <p class="sub">${req.address}</p>
           </div>
           <div class="foot">
             <span class="num">${req.cardNumber || "-"}</span>
@@ -157,8 +159,8 @@ export default function MemberCardPreviewModal({
           <MemberCardTemplate
             data={{
               fullName: request.fullName,
-              birthPlace: request.birthPlace,
               birthDate: request.birthDate,
+              address: request.address,
               cardNumber: request.cardNumber,
             }}
           />

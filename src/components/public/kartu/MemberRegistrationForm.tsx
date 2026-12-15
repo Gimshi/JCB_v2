@@ -9,8 +9,8 @@ import MemberCardTemplate from "@/components/shared/MemberCardTemplate";
 
 const schema = z.object({
   fullName: z.string().trim().min(3, "Nama lengkap minimal 3 karakter."),
-  birthPlace: z.string().trim().min(2, "Tempat lahir wajib diisi."),
   birthDate: z.string().min(1, "Tanggal lahir wajib diisi."),
+  address: z.string().trim().min(8, "Tempat tinggal minimal 8 karakter."),
   phone: z
     .string()
     .trim()
@@ -18,7 +18,6 @@ const schema = z.object({
       /^(08|628|\+628)\d{8,12}$/,
       "Gunakan format nomor WhatsApp aktif (contoh: 081234567890 atau 6281234567890)."
     ),
-  address: z.string().trim().min(8, "Alamat lengkap minimal 8 karakter."),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -39,17 +38,16 @@ export default function MemberRegistrationForm() {
     resolver: zodResolver(schema),
     defaultValues: {
       fullName: "",
-      birthPlace: "",
       birthDate: "",
-      phone: "",
       address: "",
+      phone: "",
     },
   });
 
   const liveValues = useWatch({ control });
 
   function onSubmit(values: FormValues) {
-    const reqCode = `REQ-2026-${String(submissionCount).padStart(4, "0")}`;
+    const reqCode = `2026-12-${String(submissionCount).padStart(2, "0")}`;
     setSubmissionCount((c) => c + 1);
     setSubmittedData({ ...values, reqCode });
     reset();
@@ -83,9 +81,9 @@ export default function MemberRegistrationForm() {
           <MemberCardTemplate
             data={{
               fullName: submittedData?.fullName || liveValues.fullName || "",
-              birthPlace: submittedData?.birthPlace || liveValues.birthPlace || "",
               birthDate: submittedData?.birthDate || liveValues.birthDate || "",
-              cardNumber: submittedData ? submittedData.reqCode : "JCB-2026-XXXXX",
+              address: submittedData?.address || liveValues.address || "",
+              cardNumber: submittedData ? submittedData.reqCode : "2026-12-XX",
             }}
           />
           <p className="text-[11px] text-secondary text-center">
@@ -142,36 +140,32 @@ export default function MemberRegistrationForm() {
               )}
             </label>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <label className="block space-y-1.5 text-xs font-semibold text-secondary">
-                <span>
-                  Tempat Lahir <span className="text-red-700">*</span>
+            <label className="block space-y-1.5 text-xs font-semibold text-secondary">
+              <span>
+                Tanggal Lahir <span className="text-red-700">*</span>
+              </span>
+              <input type="date" {...register("birthDate")} className={inputClass} />
+              {errors.birthDate && (
+                <span className="text-red-700 font-normal block">
+                  {errors.birthDate.message}
                 </span>
-                <input
-                  type="text"
-                  placeholder="Contoh: Surabaya"
-                  {...register("birthPlace")}
-                  className={inputClass}
-                />
-                {errors.birthPlace && (
-                  <span className="text-red-700 font-normal block">
-                    {errors.birthPlace.message}
-                  </span>
-                )}
-              </label>
+              )}
+            </label>
 
-              <label className="block space-y-1.5 text-xs font-semibold text-secondary">
-                <span>
-                  Tanggal Lahir <span className="text-red-700">*</span>
-                </span>
-                <input type="date" {...register("birthDate")} className={inputClass} />
-                {errors.birthDate && (
-                  <span className="text-red-700 font-normal block">
-                    {errors.birthDate.message}
-                  </span>
-                )}
-              </label>
-            </div>
+            <label className="block space-y-1.5 text-xs font-semibold text-secondary">
+              <span>
+                Tempat Tinggal <span className="text-red-700">*</span>
+              </span>
+              <textarea
+                rows={3}
+                placeholder="Nama jalan, nomor rumah, kecamatan, dan kota"
+                {...register("address")}
+                className={inputClass}
+              />
+              {errors.address && (
+                <span className="text-red-700 font-normal block">{errors.address.message}</span>
+              )}
+            </label>
 
             <label className="block space-y-1.5 text-xs font-semibold text-secondary">
               <span>
@@ -189,25 +183,10 @@ export default function MemberRegistrationForm() {
               </div>
               <span className="text-[11px] font-normal text-secondary block">
                 Format: awali dengan 08 atau 628 tanpa spasi/tanda hubung. Digunakan untuk pengiriman
-                kartu digital.
+                kartu jemaat.
               </span>
               {errors.phone && (
                 <span className="text-red-700 font-normal block">{errors.phone.message}</span>
-              )}
-            </label>
-
-            <label className="block space-y-1.5 text-xs font-semibold text-secondary">
-              <span>
-                Alamat Domisili Lengkap <span className="text-red-700">*</span>
-              </span>
-              <textarea
-                rows={3}
-                placeholder="Nama jalan, nomor rumah, kecamatan, dan kota"
-                {...register("address")}
-                className={inputClass}
-              />
-              {errors.address && (
-                <span className="text-red-700 font-normal block">{errors.address.message}</span>
               )}
             </label>
 
