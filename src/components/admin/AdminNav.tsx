@@ -4,37 +4,55 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, CreditCard, CalendarDays, FileText, BookOpen } from "lucide-react";
 
-const LINKS = [
-  { href: "/admin", label: "Ringkasan", Icon: LayoutDashboard },
-  { href: "/admin/kartu-jemaat", label: "Kartu Jemaat", Icon: CreditCard },
-  { href: "/admin/jadwal-ibadah", label: "Jadwal Ibadah", Icon: CalendarDays },
-  { href: "/admin/warta", label: "Warta Jemaat", Icon: FileText },
-  { href: "/admin/saat-teduh", label: "Saat Teduh", Icon: BookOpen },
+const MENU_GROUPS = [
+  {
+    title: "Utama",
+    items: [{ href: "/admin", label: "Ringkasan", Icon: LayoutDashboard }],
+  },
+  {
+    title: "Layanan & Konten",
+    items: [
+      { href: "/admin/kartu-jemaat", label: "Kartu Jemaat", Icon: CreditCard },
+      { href: "/admin/jadwal-ibadah", label: "Jadwal Ibadah", Icon: CalendarDays },
+      { href: "/admin/warta", label: "Warta Jemaat", Icon: FileText },
+      { href: "/admin/saat-teduh", label: "Saat Teduh", Icon: BookOpen },
+    ],
+  },
 ];
 
-export default function AdminNav() {
+export default function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname().replace(/\/$/, "") || "/";
 
   return (
-    <nav className="space-y-1.5">
-      {LINKS.map(({ href, label, Icon }) => {
-        const active = href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
-        return (
-          <Link
-            key={href}
-            href={href}
-            aria-current={active ? "page" : undefined}
-            className={`flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors ${
-              active
-                ? "bg-white/15 text-on-primary"
-                : "text-on-primary-container hover:text-on-primary hover:bg-white/10"
-            }`}
-          >
-            <Icon className="w-4 h-4 text-secondary-fixed" />
-            <span>{label}</span>
-          </Link>
-        );
-      })}
+    <nav aria-label="Menu admin" className="space-y-6">
+      {MENU_GROUPS.map((group) => (
+        <div key={group.title} className="space-y-1.5">
+          <p className="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-on-primary-container">
+            {group.title}
+          </p>
+          <div className="space-y-1">
+            {group.items.map(({ href, label, Icon }) => {
+              const active = href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-fixed ${
+                    active
+                      ? "bg-white/15 text-on-primary"
+                      : "text-on-primary-container hover:text-on-primary hover:bg-white/10"
+                  }`}
+                >
+                  <Icon className="w-4 h-4 text-secondary-fixed shrink-0" />
+                  <span>{label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </nav>
   );
 }
