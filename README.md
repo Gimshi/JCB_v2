@@ -163,6 +163,9 @@ Untuk menjalankan build production secara lokal: `bun run build && bun run start
 | `bun run lint` | Menjalankan ESLint |
 | `bunx tsc --noEmit` | Pengecekan tipe TypeScript strict |
 | `bun run db:seed` | Mengisi akun admin awal dan data contoh |
+| `bun run db:seed -- --reset` | Menghapus data contoh (jadwal, warta + file PDF, kartu, renungan) lalu seed ulang |
+| `bunx prisma migrate deploy` | Menerapkan migrasi database yang belum dijalankan |
+| `bunx prisma migrate reset` | Menghapus seluruh tabel, menjalankan ulang semua migrasi dari nol, lalu seed |
 | `bunx prisma studio` | Membuka UI web Prisma Studio untuk melihat isi database |
 
 ---
