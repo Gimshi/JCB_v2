@@ -1,127 +1,116 @@
 # Architecture Overview
 
-# Architecture Overview
-
-Dokumen ini adalah panduan arsitektur sistem untuk Website Gereja menggunakan arsitektur **Next.js Fullstack Monorepo**. Dokumen ini mengatur struktur direktori, alur data, integrasi desain Google Stitch, serta kesiapan modul Admin Dashboard di masa mendatang.
+Panduan arsitektur Website JCB Permata, dibangun sebagai **Next.js Fullstack Monorepo** (App Router) dengan PostgreSQL + Prisma. Kontrak API ada di `BACKEND.md`, lingkup fitur di `PRD.md`, aturan koding di `AGENTS.md`.
 
 ---
 
 ## 1. Project Structure
 
-Proyek ini dibangun dalam satu repositori (_Monorepo_) menggunakan Next.js App Router:
-
 ```text
 [Project Root]/
 ├── src/
+│   ├── proxy.ts                  # Lapis pertama proteksi: /admin wajib login, /login diarahkan jika sudah login
 │   ├── app/                      # Next.js App Router
-│   │   ├── (auth)/               # Login & Authentikasi Admin
-│   │   ├── (public)/             # Halaman Publik Jemaat (Mengikuti Google Stitch)
-│   │   │   ├── page.tsx          # Landing Page Utama
-│   │   │   ├── acara/            # Jadwal Ibadah & Kegiatan
-│   │   │   └── warta/            # Berita / Pengumuman Gereja
-│   │   ├── (admin)/              # Dashboard Admin & Bendahara (In Development)
-│   │   │   ├── acara/            # Kelola Acara & Kegiatan
-│   │   │   └── keuangan/         # Kelola Pemasukan, Pengeluaran, & Laporan Kas
-│   │   └── api/                  # Integrasi Webhook / API External
-│   ├── components/               # Komponen UI
-│   │   ├── ui/                   # Reusable UI (Shadcn UI / Tailwind)
-│   │   ├── public/               # Komponen Tampilan Jemaat (Presisi Google Stitch)
-│   │   └── admin/                # Komponen Dashboard Admin
-│   ├── lib/                      # Config (Supabase/Prisma Client, Auth)
-│   ├── services/                 # Server Actions & Query Handlers
-│   ├── types/                    # Shared TypeScript Types
-│   └── utils/                    # Helper Functions (Currency formatter, Date)
-├── prisma/                       # Database Schema & Migrations
-├── public/                       # Aset Statis (Logo, Gambar, Banner)
-├── ARCHITECTURE.md               # Dokumen ini
-├── PRD.md                        # Product Requirement Document
-└── AGENTS.md                     # Agent Rules & Coding Standards
-
-[Jemaat (Publik)]   <---> [Public Pages (Google Stitch Design)]
-                                  |
-[Admin / Bendahara] <---> [Admin Dashboard (In Development)]
-                                  |
-                       (Server Actions / API)
-                                  |
-                                  +---> [Supabase / NextAuth] (Auth & RBAC)
-                                  |
-                                  +---> [PostgreSQL Database] (Events, Financials, Users)
-                                  |
-                                  +---> [Cloud Storage] (Poster Acara & Nota Keuangan)
-
-## 3. Core Components
-3.1. Frontend - Public Pages (Jemaat)
-Name: Church Public Portal
-
-Description: Halaman publik untuk jemaat melihat jadwal ibadah, warta, dan acara gereja.
-
-UI/UX Source: Mengikuti secara presisi (pixel-perfect / high fidelity) desain dari Google Stitch.
-
-Tech: Next.js (App Router), React Server Components, Tailwind CSS.
-
-3.2. Frontend - Admin Dashboard (Pengurus & Bendahara)
-Name: Church Management Portal
-
-Description: Dashboard internal untuk Admin mengelola acara dan Bendahara mengelola pencatatan keuangan. (Desain UI sedang dalam tahap perancangan/draft).
-
-Tech: Next.js, Shadcn UI / Radix UI, React Hook Form + Zod.
-
-3.3. Backend & Storage Layer
-Database: PostgreSQL (via Supabase / Neon / Prisma ORM).
-
-Storage: Supabase Storage / Cloudinary (Upload poster acara & bukti nota keuangan).
-
-Authentication: Supabase Auth / NextAuth.js (Role-based: ADMIN_ACARA, BENDAHARA, SUPER_ADMIN).
-
-### 3.1. Frontend
-
-Name: [e.g., Web App, Mobile App]
-
-Description: Briefly describe its primary purpose, key functionalities, and how users or other systems interact with it. E.g., 'The main user interface for interacting with the system, allowing users to manage their profiles, view data dashboards, and initiate workflows.'
-
-Technologies: [e.g., React, Next.js, Vue.js, Swift/Kotlin, HTML/CSS/JS]
-
-Deployment: [e.g., Vercel, Netlify, S3/CloudFront]
-
-### 3.2. Backend Services
-
-(Repeat for each significant backend service. Add more as needed.)
-
-#### 3.2.1. [Service Name 1]
-
-Name: [e.g., User Management Service, Data Processing API]
-
-Description: [Briefly describe its purpose, e.g., "Handles user authentication and profile management."]
-
-Technologies: [e.g., Node.js (Express), Python (Django/Flask), Java (Spring Boot), Go]
-
-Deployment: [e.g., AWS EC2, Kubernetes, Serverless (Lambda/Cloud Functions)]
-
-#### 3.2.2. [Service Name 2]
-
-Name: [e.g., Analytics Service, Notification Service]
-
-Description: [Briefly describe its purpose.]
-
-Technologies: [e.g., Python, Kafka, Redis]
-
-Deployment: [e.g., AWS ECS, Google Cloud Run]
-
-## 4. Data Stores (Database Schema Overview)
-users: id, email, role, name.
-
-events: id, title, description, date_start, date_end, location, banner_url, status.
-
-financial_accounts: id, name (Kas Utama, Kas Diakonia, Kas Pembangunan).
-
-financial_transactions: id, type (IN / OUT), amount, account_id, category, description, proof_url, created_by, transaction_date.
-
-audit_logs: Catatan riwayat aksi admin/bendahara untuk transparansi data keuangan.
-
-## 5. Development Strategy
-Phase 1 (Current): Selesaikan Halaman Publik (Jemaat) sesuai desain Google Stitch dengan data mock/dummy atau koneksi database awal.
-
-Phase 2: Finalisasi Desain UI Dashboard Admin (Acara & Keuangan).
-
-Phase 3: Integrasi Dashboard Admin dengan Server Actions & PostgreSQL.
+│   │   ├── (auth)/login/         # Halaman login admin
+│   │   ├── (public)/             # Halaman publik jemaat (Google Stitch)
+│   │   │   ├── page.tsx          # Landing
+│   │   │   ├── gereja/ ibadah/ warta/ pelayanan/
+│   │   │   ├── kartu-jemaat/     # Form pendaftaran kartu
+│   │   │   └── kartu/[token]/    # Kartu terbit (tautan publik)
+│   │   ├── (admin)/              # Portal admin (layout memverifikasi sesi)
+│   │   │   └── admin/            # page.tsx (dashboard), jadwal-ibadah/, warta/,
+│   │   │                         #   saat-teduh/, kartu-jemaat/, pelayanan/
+│   │   └── api/                  # Route handlers (kontrak: BACKEND.md)
+│   │       ├── jadwal-ibadah/ warta/ saat-teduh/ pelayanan/
+│   │       ├── kartu-jemaat/ kartu/[token]/
+│   │       └── admin/kartu-jemaat/
+│   ├── actions/                  # Server Actions (mutasi dari UI admin + login/logout)
+│   ├── services/                 # Query & logika bisnis (akses Prisma), dipakai actions + API + halaman
+│   ├── validators/               # Skema Zod (satu sumber untuk action dan API)
+│   ├── components/
+│   │   ├── ui/atoms/             # Komponen UI dasar
+│   │   ├── public/               # Komponen halaman publik
+│   │   ├── admin/                # Komponen portal admin (termasuk dashboard/)
+│   │   └── shared/               # BrandLogo, modal PDF, template kartu
+│   ├── lib/                      # api.ts (format respons), auth/session/password/guard,
+│   │                             #   prisma, storage, rateLimit, phone, departments
+│   ├── types/                    # Tipe TypeScript bersama
+│   └── utils/                    # Helper tanggal, dll.
+├── prisma/                       # schema.prisma, migrations/, seed.ts
+├── public/images/                # Aset statis (logo-jcb.png)
+├── storage/                      # File warta PDF (lokal, di-gitignore)
+├── architecture.md               # Dokumen ini
+├── PRD.md  BACKEND.md  AGENTS.md  README.md
 ```
+
+---
+
+## 2. Alur Sistem
+
+```text
+[Jemaat (publik)] <--> [Halaman publik (RSC)] --+
+                                                  |--> services/ --> Prisma --> PostgreSQL
+[Admin]  --login-->  [proxy.ts + (admin) layout]  |         |
+         <--> [Portal admin] --Server Actions-----+         +--> lib/storage --> disk lokal (PDF warta)
+                       |
+              Form publik --> /api/kartu-jemaat, /api/pelayanan (rate limit + honeypot)
+```
+
+- **Halaman publik** adalah React Server Component yang memanggil `services/` langsung (`force-dynamic` untuk data yang berubah).
+- **Form publik** (kartu jemaat, pelayanan) mengirim JSON ke route handler `/api/*`.
+- **Portal admin** memakai Server Action untuk mutasi; route handler admin tersedia untuk integrasi/skrip.
+- Validasi Zod dan logika bisnis dipakai bersama oleh action dan API agar perilakunya identik.
+
+---
+
+## 3. Autentikasi & Otorisasi
+
+Hanya satu jenis akun: **admin**, tanpa role. Semua admin punya akses ke seluruh menu.
+
+| Lapisan | Berkas | Fungsi |
+|---|---|---|
+| Kredensial | `lib/password.ts` | Hash/verify scrypt (`scrypt$salt$hash`), dipakai juga oleh seeder |
+| Sesi | `lib/session.ts` | Token `base64url(payload).HMAC-SHA256`, kunci `AUTH_SECRET`, TTL 8 jam, cookie `jcb_session` |
+| Login | `actions/auth.actions.ts` | Validasi, rate limit, cek password, set cookie, catat `audit_logs` |
+| Proxy | `proxy.ts` | Redirect `/admin/*` ke `/login` bila tanpa sesi valid |
+| Halaman | `app/(admin)/layout.tsx` | `requireSession()` (pertahanan berlapis) |
+| Server Action | `lib/auth.ts` → `authorize()` | Wajib di awal setiap action admin; mengembalikan hasil `UNAUTHORIZED` |
+| Route Handler | `lib/guard.ts` → `requireAdmin()` | Lolos jika ada sesi valid **atau** header `x-admin-key` = `ADMIN_API_KEY` |
+
+Catatan: `proxy.ts` hanya lapis pertama. Jangan mengandalkannya sendirian; setiap action dan API admin tetap memeriksa sesi.
+
+---
+
+## 4. Data Stores (Skema Database)
+
+PostgreSQL via Prisma (`prisma/schema.prisma`):
+
+| Tabel | Isi utama |
+|---|---|
+| `users` | `id, email (unik), name, passwordHash, avatarUrl` (tanpa role) |
+| `audit_logs` | `action, details, ipAddress, userId` (saat ini mencatat `LOGIN`) |
+| `worship_schedules` | `title, category (enum), startsAt (UTC), location, speaker` |
+| `bulletins` | `title, summary, publishedAt, storageKey, fileName, fileSize, mimeType` |
+| `devotionals` | `title, date, verse, content, status (DRAFT/PUBLISHED)` |
+| `member_registrations` | `fullName, birthDate, residence, waNumber, status, cardNumber, cardToken, rejectReason, approvedAt` |
+| `card_sequences` | Penghitung nomor kartu per periode `YYYY-MM` (maks. 99/bulan) |
+| `service_applications` | `fullName, waNumber, email, department, cgName, status (NEW/CONTACTED/DONE)` |
+
+Penyimpanan file: antarmuka `FileStorage` (`lib/storage.ts`) dengan adapter disk lokal (`STORAGE_DIR`, default `./storage`). Mudah diganti S3/Supabase Storage.
+
+---
+
+## 5. Deployment & Operasional
+
+- `docker compose up --build`: menjalankan PostgreSQL + aplikasi; migrasi otomatis, seed bila `SEED_ON_START=1`.
+- Variabel penting: `DATABASE_URL`, `AUTH_SECRET` (wajib, min. 16 karakter), `ADMIN_API_KEY`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `STORAGE_DIR`.
+- Di balik HTTPS, proxy harus meneruskan `x-forwarded-proto: https` agar cookie sesi ditandai `secure`.
+- Seeder menyinkronkan akun admin (nama + password) setiap dijalankan; ubah password lewat `.env` lalu seed ulang.
+
+---
+
+## 6. Status Pengembangan
+
+- **Selesai:** halaman publik, autentikasi admin, dashboard, dan seluruh modul (jadwal ibadah, warta, saat teduh, kartu jemaat, pelayanan) terintegrasi end-to-end dengan database.
+- **Dikeluarkan dari lingkup:** manajemen Acara dan Keuangan (halaman, tabel `events`, dan role terkait sudah dihapus).
+- **Ide lanjutan:** upload warta ke object storage, ganti password dari UI, audit log untuk aksi selain login.

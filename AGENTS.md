@@ -8,8 +8,9 @@ Dokumen ini berisi aturan wajib bagi AI Agent (Antigravity) saat menulis, mengen
 
 Sebelum mulai mengoding, Agent wajib membaca file panduan utama:
 
-- `ARCHITECTURE.md`: Struktur folder monorepo dan arsitektur Next.js.
-- `PRD.md`: Lingkup fitur, aturan peran (RBAC), dan persyaratan proyek.
+- `architecture.md`: Struktur folder, alur sistem, lapisan autentikasi, dan skema database.
+- `PRD.md`: Lingkup fitur, jenis pengguna, dan persyaratan proyek.
+- `BACKEND.md`: Kontrak API (endpoint, payload, kode error). Perbarui bila endpoint berubah.
 
 ---
 
@@ -18,7 +19,8 @@ Sebelum mulai mengoding, Agent wajib membaca file panduan utama:
 - **Framework:** Next.js (App Router, React Server Components).
 - **Styling:** Tailwind CSS.
 - **Language:** TypeScript (Strict mode, NO `any` types).
-- **Database / ORM:** PostgreSQL / Prisma ORM / Supabase Client.
+- **Database / ORM:** PostgreSQL / Prisma ORM (migrasi di `prisma/migrations/`).
+- **Autentikasi:** sesi cookie bertanda tangan buatan sendiri (`src/lib/session.ts`), tanpa NextAuth/Supabase Auth.
 - **Form Handling:** React Hook Form + Zod Validation.
 
 ---
@@ -37,17 +39,21 @@ Sebelum mulai mengoding, Agent wajib membaca file panduan utama:
 
 ## 4. Coding & Security Rules
 
-- **Server Actions:** Gunakan Next.js Server Actions untuk mutasi data.
-- **Validation:** Semua form input dan payload request harus divalidasi menggunakan Zod schema.
-- **Role Protection:** Pastikan area admin memverifikasi session & role user sebelum mengeksekusi action/query.
-- **Financial Format:** Nilai uang disimpan dalam tipe data `number`/`bigint` (satuan Rupiah) dan diformat tampilan menggunakan helper `formatRupiah()`.
+- **Server Actions:** Gunakan Next.js Server Actions untuk mutasi data dari UI admin.
+- **Validation:** Semua form input dan payload request divalidasi dengan Zod di `src/validators/`. Skema yang sama dipakai oleh action dan API.
+- **Akses Admin:** Hanya ada satu jenis akun (admin), tanpa role. Setiap Server Action admin WAJIB diawali `const auth = await authorize(); if (!auth.ok) return auth;`. Setiap route handler admin WAJIB memanggil `requireAdmin(request)`. Halaman admin sudah dijaga oleh `proxy.ts` dan layout `(admin)`, tetapi jangan mengandalkannya sendirian.
+- **Data pribadi:** jangan pernah mengirim nomor WhatsApp atau alamat jemaat ke endpoint publik.
+- **Endpoint publik yang menulis data:** wajib memakai rate limit (`src/lib/rateLimit.ts`) dan honeypot.
+- **Secret:** `AUTH_SECRET` dan `ADMIN_API_KEY` hanya dibaca dari environment, tidak boleh di-commit.
 
 ---
 
 ## 5. Development Focus
 
-- **Saat Ini:** Fokus utama adalah membangun Halaman Publik di `src/app/(public)/` agar presisi dengan desain Google Stitch.
-- **Dashboard Admin:** Persiapkan struktur folder & tipe data TypeScript-nya, tetapi jangan buat UI kompleks admin sebelum rancangan desain admin difinalisasi.
+- **Tanpa mockup:** jangan menambah tombol, form, atau data tampilan yang tidak terhubung ke backend. Jika fiturnya belum dibangun, jangan tampilkan UI-nya. Konten statis hanya untuk teks profil/penjelasan.
+- **Status saat ini:** halaman publik, login admin, dashboard, dan modul jadwal ibadah, warta, saat teduh, kartu jemaat, serta pelayanan sudah terintegrasi dengan database.
+- **Di luar lingkup:** fitur Acara dan Keuangan sudah dihapus. Jangan dibangun kembali tanpa memperbarui `PRD.md` terlebih dahulu.
+- **Setiap perubahan skema:** buat migrasi Prisma, perbarui `architecture.md` (bagian Data Stores) dan `BACKEND.md`, serta sesuaikan seeder bila perlu.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
