@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
+import BrandLogo from "@/components/shared/BrandLogo";
 import Link from "next/link";
-import { Church, CreditCard, MapPin, Shield, X } from "lucide-react";
+import { CreditCard, MapPin, X } from "lucide-react";
 import { PRIMARY_NAV_ITEMS, isNavActive } from "./navItems";
 
 interface MobileDrawerProps {
@@ -43,9 +44,7 @@ export default function MobileDrawer({
         {/* Drawer Header */}
         <div className="flex items-center justify-between px-5 h-20 border-b border-white/10 shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center border border-white/15">
-              <Church className="w-4 h-4 text-secondary-fixed" />
-            </div>
+            <BrandLogo size={40} />
             <div>
               <p className="font-serif text-base font-medium leading-tight">JCB Permata</p>
               <p className="text-[10px] uppercase tracking-widest text-on-primary-container">
@@ -115,14 +114,6 @@ export default function MobileDrawer({
               <MapPin className="w-4 h-4 text-secondary-fixed" />
               <span>Temukan Gereja</span>
             </a>
-            <Link
-              href="/admin"
-              onClick={onClose}
-              className="flex items-center gap-3 px-3.5 py-3 min-h-[44px] rounded-xl border border-white/15 text-on-primary-container text-xs font-semibold uppercase tracking-wider hover:text-on-primary hover:bg-white/10"
-            >
-              <Shield className="w-4 h-4 text-secondary-fixed" />
-              <span>Portal Admin</span>
-            </Link>
           </div>
         </div>
       </div>

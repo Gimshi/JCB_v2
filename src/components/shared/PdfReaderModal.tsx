@@ -16,30 +16,14 @@ export function formatFileSize(kb: number): string {
 }
 
 export function triggerBulletinDownload(bulletin: Bulletin) {
-  if (bulletin.fileUrl) {
-    const separator = bulletin.fileUrl.includes("?") ? "&" : "?";
-    const link = document.createElement("a");
-    link.href = `${bulletin.fileUrl}${separator}download=1`;
-    link.download = bulletin.fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    return;
-  }
-
-  // Fallback mockup download for static preview without backend storage
-  const content = `${bulletin.title}\nTanggal Terbit: ${bulletin.publishedAt}\n\n${
-    bulletin.summary || "Pratinjau Warta Jemaat JCB Permata."
-  }\n`;
-  const blob = new Blob([content], { type: "application/pdf" });
-  const url = URL.createObjectURL(blob);
+  if (!bulletin.fileUrl) return;
+  const separator = bulletin.fileUrl.includes("?") ? "&" : "?";
   const link = document.createElement("a");
-  link.href = url;
+  link.href = `${bulletin.fileUrl}${separator}download=1`;
   link.download = bulletin.fileName;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  URL.revokeObjectURL(url);
 }
 
 export default function PdfReaderModal({ bulletin, onClose }: PdfReaderModalProps) {

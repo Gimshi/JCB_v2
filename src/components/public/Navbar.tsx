@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import BrandLogo from "@/components/shared/BrandLogo";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Church, CreditCard, Menu, Shield } from "lucide-react";
+import { CreditCard, Menu } from "lucide-react";
 import DesktopNavLinks from "./navbar/DesktopNavLinks";
 import MobileDrawer from "./navbar/MobileDrawer";
 import { isNavActive } from "./navbar/navItems";
@@ -36,9 +37,7 @@ export function Navbar() {
             href="/"
             className="flex items-center gap-3 shrink-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-fixed"
           >
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center border border-secondary-fixed/30">
-              <Church className="w-5 h-5 text-secondary-fixed" />
-            </div>
+            <BrandLogo size={44} />
             <div className="flex flex-col">
               <span className="font-serif text-lg sm:text-xl tracking-wide text-on-primary font-medium leading-tight">
                 JCB PERMATA
@@ -64,15 +63,6 @@ export function Navbar() {
             >
               <CreditCard className="w-4 h-4" />
               <span>Kartu Jemaat</span>
-            </Link>
-
-            <Link
-              href="/admin"
-              className="hidden sm:inline-flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold uppercase tracking-wider text-on-primary hover:bg-white/20 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-fixed"
-              title="Portal Pengurus / Admin"
-            >
-              <Shield className="w-3.5 h-3.5 text-secondary-fixed" />
-              <span>Admin</span>
             </Link>
 
             <button

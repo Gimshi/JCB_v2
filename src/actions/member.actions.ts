@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { zodFieldErrors, type ApiResult } from "@/lib/api";
+import { authorize } from "@/lib/auth";
 import { QuotaExceededError } from "@/services/cardNumberService";
 import {
   approveRegistration,
@@ -12,6 +13,9 @@ import {
 import { memberDecisionBody } from "@/validators/member";
 
 export async function approveMemberAction(id: string): Promise<ApiResult<AdminMemberDto>> {
+  const auth = await authorize(["SUPER_ADMIN"]);
+  if (!auth.ok) return auth;
+
   try {
     const data = await approveRegistration(id);
     if (!data) {
@@ -41,6 +45,9 @@ export async function rejectMemberAction(
   id: string,
   reason: string,
 ): Promise<ApiResult<AdminMemberDto>> {
+  const auth = await authorize(["SUPER_ADMIN"]);
+  if (!auth.ok) return auth;
+
   const parsed = memberDecisionBody.safeParse({ action: "reject", reason });
   if (!parsed.success || parsed.data.action !== "reject") {
     return {

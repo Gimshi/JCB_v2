@@ -98,7 +98,7 @@ export default async function HomePage() {
         </div>
 
         {/* Floating Reservation Selector */}
-        <ServiceSelector />
+        <ServiceSelector schedules={schedules} />
       </section>
 
       {/* ========================================== */}

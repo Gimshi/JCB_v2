@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { zodFieldErrors, type ApiResult } from "@/lib/api";
+import { authorize } from "@/lib/auth";
 import {
   createSchedule,
   deleteSchedule,
@@ -13,6 +14,9 @@ import { scheduleBody } from "@/validators/worship";
 export async function createScheduleAction(
   input: unknown,
 ): Promise<ApiResult<WorshipScheduleDto>> {
+  const auth = await authorize();
+  if (!auth.ok) return auth;
+
   const parsed = scheduleBody.safeParse(input);
   if (!parsed.success) {
     return {
@@ -43,6 +47,9 @@ export async function updateScheduleAction(
   id: string,
   input: unknown,
 ): Promise<ApiResult<WorshipScheduleDto>> {
+  const auth = await authorize();
+  if (!auth.ok) return auth;
+
   const parsed = scheduleBody.safeParse(input);
   if (!parsed.success) {
     return {
@@ -76,6 +83,9 @@ export async function updateScheduleAction(
 }
 
 export async function deleteScheduleAction(id: string): Promise<ApiResult<{ id: string }>> {
+  const auth = await authorize();
+  if (!auth.ok) return auth;
+
   try {
     const deleted = await deleteSchedule(id);
     if (!deleted) {

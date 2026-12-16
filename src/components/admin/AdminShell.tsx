@@ -2,15 +2,22 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Church, Menu, Shield, X } from "lucide-react";
+import { ArrowLeft, LogOut, Menu, Shield, X } from "lucide-react";
+import type { Role } from "@prisma/client";
+import BrandLogo from "@/components/shared/BrandLogo";
+import { logoutAction } from "@/actions/auth.actions";
 import AdminNav from "./AdminNav";
+
+export interface AdminUser {
+  name: string;
+  email: string;
+  role: Role;
+}
 
 function SidebarBrand() {
   return (
     <div className="flex items-center gap-3">
-      <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center border border-white/20">
-        <Church className="w-5 h-5 text-secondary-fixed" />
-      </div>
+      <BrandLogo size={40} />
       <div>
         <h2 className="font-serif text-lg font-medium text-on-primary leading-tight">
           JCB Portal
@@ -23,12 +30,16 @@ function SidebarBrand() {
   );
 }
 
-function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarFooter({ user, onNavigate }: { user: AdminUser; onNavigate?: () => void }) {
   return (
     <div className="pt-5 border-t border-white/10 space-y-2.5">
-      <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 text-xs text-on-primary-container">
-        <Shield className="w-3.5 h-3.5 text-secondary-fixed shrink-0" />
-        <span>Role: SUPER_ADMIN</span>
+      <div className="px-3 py-2 rounded-xl bg-white/5 text-xs text-on-primary-container space-y-1">
+        <p className="font-semibold text-on-primary truncate">{user.name}</p>
+        <p className="truncate">{user.email}</p>
+        <p className="flex items-center gap-1.5">
+          <Shield className="w-3.5 h-3.5 text-secondary-fixed shrink-0" />
+          <span>Role: {user.role}</span>
+        </p>
       </div>
       <Link
         href="/"
@@ -38,11 +49,20 @@ function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
         <ArrowLeft className="w-4 h-4" />
         <span>Lihat Website Publik</span>
       </Link>
+      <form action={logoutAction}>
+        <button
+          type="submit"
+          className="w-full flex items-center gap-2 px-3 py-2.5 min-h-[44px] rounded-xl text-xs font-medium text-on-primary-container hover:text-on-primary hover:bg-white/10 transition-colors"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>Keluar</span>
+        </button>
+      </form>
     </div>
   );
 }
 
-export default function AdminShell({ children }: { children: React.ReactNode }) {
+export default function AdminShell({ children, user }: { children: React.ReactNode; user: AdminUser }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
@@ -94,9 +114,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <AdminNav onNavigate={() => setDrawerOpen(false)} />
+              <AdminNav role={user.role} onNavigate={() => setDrawerOpen(false)} />
             </div>
-            <SidebarFooter onNavigate={() => setDrawerOpen(false)} />
+            <SidebarFooter user={user} onNavigate={() => setDrawerOpen(false)} />
           </aside>
         </div>
       )}
@@ -105,9 +125,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       <aside className="hidden lg:flex lg:w-64 bg-primary text-on-primary p-6 flex-col justify-between shrink-0 sticky top-0 h-screen">
         <div className="space-y-8 overflow-y-auto">
           <SidebarBrand />
-          <AdminNav />
+          <AdminNav role={user.role} />
         </div>
-        <SidebarFooter />
+        <SidebarFooter user={user} />
       </aside>
 
       {/* Main Content */}

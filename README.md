@@ -65,6 +65,7 @@ Buka http://localhost:3000. Saat container start, migrasi database dijalankan ot
 |---|---|---|
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | `postgres` / `postgres` / `app` | Kredensial DB di dalam Compose |
 | `ADMIN_API_KEY` | (wajib diisi) | Kunci header `x-admin-key` untuk endpoint admin. Compose menolak start jika kosong |
+| `AUTH_SECRET` | (wajib diisi) | Kunci penandatangan sesi login admin (min. 16 karakter acak). Buat dengan `openssl rand -base64 32` |
 | `SEED_ON_START` | `0` di Compose, `1` di `.env.example` | `1` = isi admin awal + data contoh. Set `0` di production |
 | `APP_PORT` / `DB_PORT` | `3000` / `5432` | Ubah jika port di host bentrok |
 
@@ -115,6 +116,7 @@ DATABASE_URL="postgresql://postgres:postgres@localhost:5432/app?schema=public"
 
 # Kunci sementara untuk endpoint admin (header x-admin-key). Ganti dengan string acak panjang.
 ADMIN_API_KEY="ganti-dengan-string-acak-panjang"
+AUTH_SECRET="ganti-dengan-string-acak-panjang-minimal-16"
 
 # Opsional: folder penyimpanan file upload PDF (default: ./storage)
 # STORAGE_DIR="storage"
@@ -138,7 +140,7 @@ Seeder membuat akun admin awal, 4 jadwal ibadah, 2 warta PDF (file fisik di `./s
 - **Password:** `AdminJcb123!` (ubah lewat `SEED_ADMIN_PASSWORD`)
 - **Role:** `SUPER_ADMIN`
 
-Seeder idempoten (tidak menduplikasi data). Untuk mengembalikan data contoh ke kondisi awal: `bun run db:seed -- --reset`.
+Seeder menyinkronkan akun awal setiap dijalankan (nama, role, dan password mengikuti `SEED_ADMIN_*`/`SEED_ACARA_*`), jadi ubah password di `.env` lalu jalankan `bun run db:seed` untuk menggantinya. Akun kedua: `acara@jcbpermata.org` / `AcaraJcb123!` (role `ADMIN_ACARA`, tanpa akses data pribadi jemaat). Data contoh tidak diduplikasi. Untuk mengembalikan data contoh ke kondisi awal: `bun run db:seed -- --reset`.
 
 **6. Jalankan**
 

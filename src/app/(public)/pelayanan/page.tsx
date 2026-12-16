@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ServiceForm from "@/components/public/pelayanan/ServiceForm";
 import { Music, Video, Users, HeartHandshake, Sparkles, CheckCircle2, ArrowRight } from "lucide-react";
 
 const DEPARTMENTS = [
@@ -139,81 +140,7 @@ export default function PelayananPage() {
               </p>
             </div>
           ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSubmitted(true);
-              }}
-              className="space-y-4"
-            >
-              <div>
-                <label className="block text-xs font-semibold uppercase text-secondary mb-1">
-                  Nama Lengkap Sesuai KTP
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Contoh: Daniel Setiawan"
-                  className="w-full px-4 py-3 rounded-xl border border-outline-variant/40 bg-surface text-sm focus:outline-none focus:border-primary"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold uppercase text-secondary mb-1">
-                    Nomor WhatsApp
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="081234567890"
-                    className="w-full px-4 py-3 rounded-xl border border-outline-variant/40 bg-surface text-sm focus:outline-none focus:border-primary"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase text-secondary mb-1">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="nama@email.com"
-                    className="w-full px-4 py-3 rounded-xl border border-outline-variant/40 bg-surface text-sm focus:outline-none focus:border-primary"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase text-secondary mb-1">
-                  Pilih Departemen yang Diminati
-                </label>
-                <select className="w-full px-4 py-3 rounded-xl border border-outline-variant/40 bg-surface text-sm focus:outline-none focus:border-primary">
-                  <option>GMS Worship (Praise & Worship / Musik)</option>
-                  <option>Multimedia, Lighting, & Broadcasting</option>
-                  <option>Usher, Greeter, & Hospitallity</option>
-                  <option>Pastoral Care & Tim Menara Doa</option>
-                  <option>EagleKidz Children Ministry</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase text-secondary mb-1">
-                  Kelompok Sel / Connect Group (CG)
-                </label>
-                <input
-                  type="text"
-                  placeholder="Nama CG / Pemimpin CG Anda saat ini"
-                  className="w-full px-4 py-3 rounded-xl border border-outline-variant/40 bg-surface text-sm focus:outline-none focus:border-primary"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-4 rounded-full bg-primary text-on-primary text-xs font-semibold uppercase tracking-widest hover:bg-surface-variant hover:text-on-surface transition-all shadow-md mt-4"
-              >
-                Kirim Formulir Komitmen Pelayanan
-              </button>
-            </form>
+            <ServiceForm onSuccess={() => setSubmitted(true)} />
           )}
         </div>
       </section>

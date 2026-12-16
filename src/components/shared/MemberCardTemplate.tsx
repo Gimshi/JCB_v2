@@ -1,4 +1,4 @@
-import { Church } from "lucide-react";
+import BrandLogo from "@/components/shared/BrandLogo";
 import { formatShortDate } from "@/utils/date";
 
 export interface MemberCardData {
@@ -23,9 +23,7 @@ export default function MemberCardTemplate({ data }: { data: MemberCardData }) {
       {/* Top Row: Logo & Label */}
       <div className="flex items-start justify-between gap-2 relative z-10">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-white/10 border border-secondary-fixed/35 flex items-center justify-center shrink-0">
-            <Church className="w-4 h-4 text-secondary-fixed" />
-          </div>
+          <BrandLogo size={36} rounded="lg" />
           <div className="min-w-0">
             <p className="font-serif text-sm sm:text-base font-medium leading-tight truncate">
               JCB PERMATA

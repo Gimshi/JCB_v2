@@ -1,14 +1,8 @@
-import { randomBytes, scryptSync } from "node:crypto";
 import { PrismaClient, PublishStatus, Role, WorshipCategory } from "@prisma/client";
+import { hashPassword } from "../src/lib/password";
 import { storage } from "../src/lib/storage";
 
 const prisma = new PrismaClient();
-
-function hashPassword(plain: string): string {
-  const salt = randomBytes(16).toString("hex");
-  const hash = scryptSync(plain, salt, 64).toString("hex");
-  return `scrypt$${salt}$${hash}`;
-}
 
 function buildSamplePdf(title: string, subtitle: string): Uint8Array {
   const safeTitle = title.replace(/[()\\]/g, "");
@@ -129,6 +123,7 @@ async function main() {
       prisma.memberRegistration.deleteMany(),
       prisma.cardSequence.deleteMany(),
       prisma.devotional.deleteMany(),
+      prisma.serviceApplication.deleteMany(),
     ]);
     for (const b of SEED_BULLETINS) {
       await storage.delete(b.storageKey);
@@ -225,6 +220,31 @@ async function main() {
     console.log(`[seed] Renungan harian dilewati (${devotionalCount} sudah ada).`);
   }
 
+  const applicationCount = await prisma.serviceApplication.count();
+  if (applicationCount === 0) {
+    await prisma.serviceApplication.createMany({
+      data: [
+        {
+          fullName: "Samuel Hartono",
+          waNumber: "6281355577788",
+          email: "samuel@example.com",
+          department: "worship",
+          cgName: "CG Pemuda Darmo",
+        },
+        {
+          fullName: "Grace Natalia",
+          waNumber: "6285733344455",
+          email: "grace@example.com",
+          department: "kids",
+          status: "CONTACTED",
+        },
+      ],
+    });
+    console.log("[seed] 2 pendaftaran pelayanan ditambahkan.");
+  } else {
+    console.log(`[seed] Pendaftaran pelayanan dilewati (${applicationCount} sudah ada).`);
+  }
+
   const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@jcbpermata.org";
   const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "AdminJcb123!";
   await prisma.user.upsert({
@@ -235,9 +255,32 @@ async function main() {
       role: Role.SUPER_ADMIN,
       passwordHash: hashPassword(adminPassword),
     },
-    update: {},
+    // Seeder adalah sumber kebenaran akun awal: nama, role, dan password selalu disinkronkan.
+    update: {
+      name: "Super Admin JCB Permata",
+      role: Role.SUPER_ADMIN,
+      passwordHash: hashPassword(adminPassword),
+    },
   });
-  console.log(`[seed] Akun admin tersedia: ${adminEmail} (role: SUPER_ADMIN).`);
+  console.log(`[seed] Akun admin disinkronkan: ${adminEmail} (role: SUPER_ADMIN).`);
+
+  const acaraEmail = process.env.SEED_ACARA_EMAIL ?? "acara@jcbpermata.org";
+  const acaraPassword = process.env.SEED_ACARA_PASSWORD ?? "AcaraJcb123!";
+  await prisma.user.upsert({
+    where: { email: acaraEmail },
+    create: {
+      email: acaraEmail,
+      name: "Admin Acara JCB Permata",
+      role: Role.ADMIN_ACARA,
+      passwordHash: hashPassword(acaraPassword),
+    },
+    update: {
+      name: "Admin Acara JCB Permata",
+      role: Role.ADMIN_ACARA,
+      passwordHash: hashPassword(acaraPassword),
+    },
+  });
+  console.log(`[seed] Akun admin acara disinkronkan: ${acaraEmail} (role: ADMIN_ACARA).`);
 }
 
 main()

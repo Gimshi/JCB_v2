@@ -5,7 +5,7 @@ import { adminMemberListQuery } from "@/validators/member";
 
 /** Admin: daftar pendaftaran kartu jemaat dengan filter status, pencarian, dan hitungan per status. */
 export async function GET(request: Request) {
-  const denied = requireAdmin(request);
+  const denied = requireAdmin(request, ["SUPER_ADMIN"]);
   if (denied) return denied;
 
   try {

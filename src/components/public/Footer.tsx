@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Church, Phone, Mail, ArrowUpRight, ArrowRight, MapPin, Clock, Navigation } from "lucide-react";
+import BrandLogo from "@/components/shared/BrandLogo";
+import { Phone, Mail, ArrowUpRight, ArrowRight, MapPin, Clock, Navigation } from "lucide-react";
 import { FaInstagram, FaFacebook } from "react-icons/fa";
 
 export function Footer() {
@@ -124,9 +125,7 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-6 lg:px-12 pt-16 pb-16">
         {/* Emblem & Headline */}
         <div className="flex flex-col items-center text-center mb-16">
-          <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center mb-4 text-on-primary shadow-md">
-            <Church className="w-6 h-6 text-secondary-fixed" />
-          </div>
+          <BrandLogo size={64} rounded="full" className="mb-4 ring-1 ring-outline-variant/40" />
           <h3 className="font-serif text-3xl tracking-tight text-primary">
             JCB PERMATA
           </h3>

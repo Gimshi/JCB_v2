@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { zodFieldErrors, type ApiResult } from "@/lib/api";
+import { authorize } from "@/lib/auth";
 import {
   createDevotional,
   deleteDevotional,
@@ -13,6 +14,9 @@ import { devotionalBody } from "@/validators/devotional";
 export async function createDevotionalAction(
   input: unknown,
 ): Promise<ApiResult<DevotionalDto>> {
+  const auth = await authorize();
+  if (!auth.ok) return auth;
+
   const parsed = devotionalBody.safeParse(input);
   if (!parsed.success) {
     return {
@@ -42,6 +46,9 @@ export async function updateDevotionalAction(
   id: string,
   input: unknown,
 ): Promise<ApiResult<DevotionalDto>> {
+  const auth = await authorize();
+  if (!auth.ok) return auth;
+
   const parsed = devotionalBody.safeParse(input);
   if (!parsed.success) {
     return {
@@ -74,6 +81,9 @@ export async function updateDevotionalAction(
 }
 
 export async function deleteDevotionalAction(id: string): Promise<ApiResult<{ id: string }>> {
+  const auth = await authorize();
+  if (!auth.ok) return auth;
+
   try {
     const deleted = await deleteDevotional(id);
     if (!deleted) {

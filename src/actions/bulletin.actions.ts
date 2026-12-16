@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { zodFieldErrors, type ApiResult } from "@/lib/api";
+import { authorize } from "@/lib/auth";
 import {
   createBulletin,
   deleteBulletin,
@@ -17,6 +18,9 @@ import {
 export async function createBulletinAction(
   formData: FormData,
 ): Promise<ApiResult<BulletinDto>> {
+  const auth = await authorize();
+  if (!auth.ok) return auth;
+
   const metaParsed = bulletinMetadataSchema.safeParse({
     title: formData.get("title") ?? undefined,
     summary: formData.get("summary") ?? undefined,
@@ -64,6 +68,9 @@ export async function updateBulletinAction(
   id: string,
   formData: FormData,
 ): Promise<ApiResult<BulletinDto>> {
+  const auth = await authorize();
+  if (!auth.ok) return auth;
+
   const metaParsed = bulletinMetadataSchema.safeParse({
     title: formData.get("title") ?? undefined,
     summary: formData.get("summary") ?? undefined,
@@ -122,6 +129,9 @@ export async function updateBulletinAction(
 }
 
 export async function deleteBulletinAction(id: string): Promise<ApiResult<{ id: string }>> {
+  const auth = await authorize();
+  if (!auth.ok) return auth;
+
   try {
     const deleted = await deleteBulletin(id);
     if (!deleted) {

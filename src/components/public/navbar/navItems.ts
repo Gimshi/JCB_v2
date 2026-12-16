@@ -15,7 +15,6 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
 
 export const SERVICE_NAV_ITEMS: NavItem[] = [
   { href: "/kartu-jemaat", label: "Daftar Kartu Jemaat" },
-  { href: "/admin", label: "Portal Admin" },
 ];
 
 export function isNavActive(pathname: string, href: string): boolean {
