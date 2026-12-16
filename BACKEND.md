@@ -38,6 +38,10 @@ Dokumen ini menjadi kontrak resmi antara backend (Next.js App Router API) dan fr
 | Kartu Jemaat | `GET /api/admin/kartu-jemaat` | Admin | Daftar pendaftar, filter status, pencarian, jumlah per status |
 | Kartu Jemaat | `PATCH /api/admin/kartu-jemaat/[id]` | Admin | Approve (terbit `YYYY-MM-NN`) atau Reject dengan alasan |
 | Kartu Jemaat | `GET /api/kartu/[token]` | Publik | Ambil data kartu terbit via token acak (tanpa nomor WA) |
+| Saat Teduh | `GET /api/saat-teduh` | Publik / Admin | Daftar renungan `PUBLISHED` (atau semua/`DRAFT` dengan `x-admin-key`) |
+| Saat Teduh | `POST /api/saat-teduh` | Admin | Tambah renungan harian baru |
+| Saat Teduh | `PUT /api/saat-teduh/[id]` | Admin | Ubah renungan harian |
+| Saat Teduh | `DELETE /api/saat-teduh/[id]` | Admin | Hapus renungan harian |
 
 ---
 

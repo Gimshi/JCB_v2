@@ -1,5 +1,5 @@
 import { randomBytes, scryptSync } from "node:crypto";
-import { PrismaClient, Role, WorshipCategory } from "@prisma/client";
+import { PrismaClient, PublishStatus, Role, WorshipCategory } from "@prisma/client";
 import { storage } from "../src/lib/storage";
 
 const prisma = new PrismaClient();
@@ -99,6 +99,24 @@ const SEED_BULLETINS = [
   },
 ];
 
+const SEED_DEVOTIONALS = [
+  {
+    title: "Tenang di Tengah Badai",
+    date: new Date("2026-12-10T00:00:00.000Z"),
+    verse: "Markus 4:39",
+    content:
+      "Ketika angin ribut menerjang, Yesus berkata, \"Diam! Tenanglah!\" Hari ini kita diingatkan bahwa Dia berkuasa atas setiap badai dalam hidup kita.",
+    status: PublishStatus.PUBLISHED,
+  },
+  {
+    title: "Bersyukur dalam Segala Hal",
+    date: new Date("2026-12-09T00:00:00.000Z"),
+    verse: "1 Tesalonika 5:18",
+    content: "Bersyukur bukan karena keadaan selalu baik, tetapi karena Tuhan selalu baik.",
+    status: PublishStatus.DRAFT,
+  },
+];
+
 const SEED_CARD_TOKEN = "jcb_seed_card_token_2026_12_01_daniel_kristiawan_01";
 
 async function main() {
@@ -110,6 +128,7 @@ async function main() {
       prisma.bulletin.deleteMany(),
       prisma.memberRegistration.deleteMany(),
       prisma.cardSequence.deleteMany(),
+      prisma.devotional.deleteMany(),
     ]);
     for (const b of SEED_BULLETINS) {
       await storage.delete(b.storageKey);
@@ -196,6 +215,14 @@ async function main() {
     console.log("[seed] 4 data kartu jemaat + sequence 2026-12 (01) ditambahkan.");
   } else {
     console.log(`[seed] Kartu jemaat dilewati (${memberCount} sudah ada).`);
+  }
+
+  const devotionalCount = await prisma.devotional.count();
+  if (devotionalCount === 0) {
+    await prisma.devotional.createMany({ data: SEED_DEVOTIONALS });
+    console.log(`[seed] ${SEED_DEVOTIONALS.length} renungan harian ditambahkan.`);
+  } else {
+    console.log(`[seed] Renungan harian dilewati (${devotionalCount} sudah ada).`);
   }
 
   const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@jcbpermata.org";

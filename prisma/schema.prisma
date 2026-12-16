@@ -132,3 +132,23 @@ model CardSequence {
 
   @@map("card_sequences")
 }
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Devotional {
+  id        String        @id @default(cuid())
+  title     String
+  date      DateTime      @db.Date
+  verse     String        @default("")
+  content   String        @db.Text
+  status    PublishStatus @default(DRAFT)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([status, date])
+  @@index([date])
+  @@map("devotionals")
+}

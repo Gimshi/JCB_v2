@@ -69,7 +69,7 @@ export default function ScheduleFormCard({
   }
 
   const inputClass =
-    "w-full rounded-xl border border-outline-variant/60 px-3.5 py-2.5 text-sm bg-surface-container-lowest text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+    "w-full min-w-0 rounded-xl border border-outline-variant/60 px-3.5 py-2.5 text-sm bg-surface-container-lowest text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
   return (
     <form
@@ -122,8 +122,8 @@ export default function ScheduleFormCard({
         />
       </label>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label className="block space-y-1 text-xs font-semibold text-secondary">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2 gap-3">
+        <label className="block min-w-0 space-y-1 text-xs font-semibold text-secondary">
           Tanggal *
           <input
             type="date"
@@ -133,7 +133,7 @@ export default function ScheduleFormCard({
           />
         </label>
 
-        <label className="block space-y-1 text-xs font-semibold text-secondary">
+        <label className="block min-w-0 space-y-1 text-xs font-semibold text-secondary">
           Jam (WIB) *
           <input
             type="time"

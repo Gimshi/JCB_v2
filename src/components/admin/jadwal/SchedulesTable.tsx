@@ -59,11 +59,11 @@ export default function SchedulesTable({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-outline-variant/30 bg-surface-container-low/60 text-[11px] font-bold uppercase tracking-wider text-secondary">
-                  <th className="py-3.5 px-5">Sesi &amp; Kategori</th>
-                  <th className="py-3.5 px-4">Tanggal &amp; Jam</th>
-                  <th className="py-3.5 px-4">Lokasi</th>
-                  <th className="py-3.5 px-4">Pembicara</th>
-                  <th className="py-3.5 px-5 text-right">Aksi</th>
+                  <th className="py-3 px-3">Sesi &amp; Kategori</th>
+                  <th className="py-3 px-3">Tanggal &amp; Jam</th>
+                  <th className="py-3 px-3">Lokasi</th>
+                  <th className="py-3 px-3">Pembicara</th>
+                  <th className="py-3 px-3 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant/25 text-sm">
@@ -76,31 +76,31 @@ export default function SchedulesTable({
                         isEditing ? "bg-secondary-container/40" : "hover:bg-surface-container-low/40"
                       }`}
                     >
-                      <td className="py-4 px-5 min-w-[200px] space-y-1">
+                      <td className="py-3.5 px-3 space-y-1">
                         <Badge variant="sand">{item.category || "Ibadah Raya"}</Badge>
-                        <p className="font-serif text-base text-primary">
+                        <p className="font-serif text-base text-primary leading-snug">
                           {item.title || "Ibadah Mingguan"}
                         </p>
                       </td>
-                      <td className="py-4 px-4 whitespace-nowrap">
+                      <td className="py-3.5 px-3">
                         <p className="text-xs font-medium text-on-surface">
                           {formatIndonesianDate(item.date)}
                         </p>
                         <p className="text-xs text-secondary mt-0.5">{item.time} WIB</p>
                       </td>
-                      <td className="py-4 px-4 text-xs text-on-surface min-w-[160px]">
+                      <td className="py-3.5 px-3 text-xs text-on-surface">
                         {item.location}
                       </td>
-                      <td className="py-4 px-4 text-xs text-secondary whitespace-nowrap">
+                      <td className="py-3.5 px-3 text-xs text-secondary">
                         {item.speaker}
                       </td>
-                      <td className="py-4 px-5 whitespace-nowrap">
+                      <td className="py-3.5 px-3 whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
                             onClick={() => onEdit(item)}
                             aria-label={`Ubah ${item.title || "jadwal"}`}
-                            className="p-2.5 rounded-lg border border-outline-variant/50 hover:bg-surface-container text-secondary"
+                            className="p-2 rounded-lg border border-outline-variant/50 hover:bg-surface-container text-secondary"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
@@ -108,7 +108,7 @@ export default function SchedulesTable({
                             type="button"
                             onClick={() => onDelete(item)}
                             aria-label={`Hapus ${item.title || "jadwal"}`}
-                            className="p-2.5 rounded-lg border border-outline-variant/50 hover:bg-red-50 text-red-700"
+                            className="p-2 rounded-lg border border-outline-variant/50 hover:bg-red-50 text-red-700"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>

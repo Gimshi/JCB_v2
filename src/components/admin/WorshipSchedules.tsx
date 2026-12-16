@@ -72,8 +72,8 @@ export default function WorshipSchedules({ initial }: { initial: WorshipSchedule
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-4">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div className="xl:col-span-4 min-w-0">
           <ScheduleFormCard
             key={editingItem ? editingItem.id : "new"}
             editingItem={editingItem}
@@ -82,7 +82,7 @@ export default function WorshipSchedules({ initial }: { initial: WorshipSchedule
           />
         </div>
 
-        <div className="lg:col-span-8">
+        <div className="xl:col-span-8 min-w-0">
           <SchedulesTable
             schedules={visible}
             selectedCategory={selectedCategory}
