@@ -25,6 +25,7 @@ Website resmi sistem informasi, warta PDF, jadwal ibadah, dan pendaftaran kartu 
 - **Validasi:** React Hook Form + Zod v4
 - **Database & ORM:** PostgreSQL 16 + Prisma 6
 - **Runtime & Package Manager:** Bun (`bun@1.4+`)
+- **Testing:** `node:test` + `tsx` (tanpa dependensi tambahan), database PostgreSQL khusus test
 
 ---
 
@@ -153,6 +154,49 @@ Untuk menjalankan build production secara lokal: `bun run build && bun run start
 
 ---
 
+## Pengujian
+
+Test memakai `node:test` yang dijalankan dengan `tsx`, mengikuti pola `src/lib/phone.test.ts`. **Tidak ada mock**: test API memakai database PostgreSQL dan storage sungguhan, tetapi terisolasi dari data asli.
+
+| Lapisan | Lokasi | Butuh |
+|---|---|---|
+| Unit (nomor WA, password, sesi, validator) | `src/**/*.test.ts` | Node saja |
+| Integrasi API (jadwal, warta, kartu jemaat, pelayanan, saat teduh, keamanan admin) | `tests/api/` | PostgreSQL |
+| Smoke UI (render halaman, proteksi `/admin`) | `tests/ui/` | PostgreSQL + `build` |
+| Kualitas (lint, `tsc`, skema Prisma, build, lockfile) | `tests/quality/` | PostgreSQL |
+
+**Prasyarat:** Node.js 22+ (diuji di Node 26) dengan `npm`/`npx`, serta PostgreSQL yang dapat diakses lewat `DATABASE_URL` di `.env` (mis. `docker compose up -d db`). Pengujian pertama kali mengunduh `tsx` lewat `npx`, jadi butuh internet.
+
+**Menjalankan:**
+
+```bash
+npm run test:db:setup   # sekali: buat database <nama>_test + terapkan migrasi
+npm run build           # dibutuhkan smoke UI; tanpa build test itu dilewati
+npm test                # unit + API + smoke UI + kualitas
+```
+
+Perintah per lapisan:
+
+```bash
+npm run test:unit       # tanpa database
+npm run test:api
+npm run test:ui
+npm run test:quality
+npm run test:build      # seperti test:quality ditambah `next build` (lambat)
+```
+
+Satu berkas saja: `npx --yes tsx --test tests/api/warta.test.ts`.
+
+**Database test.** Nama database test diturunkan dari `DATABASE_URL` dengan akhiran `_test` (mis. `app` menjadi `app_test`). Untuk memakai database lain, set `TEST_DATABASE_URL`. Test **menolak berjalan** bila namanya tidak berakhiran `_test`, karena tiap test mengosongkan tabel. File warta yang diunggah selama test disimpan di folder sementara OS dan dihapus saat selesai, jadi `./storage` Anda tidak disentuh. Role Postgres yang dipakai harus boleh `CREATE DATABASE`. Bila tidak, buat database `<nama>_test` secara manual lalu jalankan `npm run test:db:setup` lagi.
+
+**Cakupan.** Test API menguji: jadwal ibadah (filter dan parameter salah), keamanan admin (tanpa/salah API Key, sesi cookie palsu atau kedaluwarsa, ke 16 endpoint admin), pendaftaran kartu jemaat (normalisasi WA `628…`, duplikat 409, rate limit 429, honeypot), persetujuan dan penolakan kartu (nomor `YYYY-MM-NN`, kuota 99/bulan, token tidak membocorkan data pribadi), upload warta PDF (valid, kosong, format salah, > 10 MB), pengelolaan file warta (cari, tampil, unduh, 404), serta pelayanan dan saat teduh. Test kualitas menjalankan `eslint`, `tsc --noEmit`, `prisma validate` dan pengecekan drift migrasi, `next build` (hanya via `npm run test:build`), dan kesesuaian lockfile.
+
+**Catatan yang diketahui.**
+- `package-lock.json` tertinggal dari `package.json` (mis. `react-icons` belum ada), sehingga `npm ci` gagal. Dockerfile memakai `bun.lock`, jadi build Docker aman. Test lockfile bertanda `todo`: suite tetap hijau tetapi temuannya selalu terlapor. Perbaikan: `npm install --package-lock-only`, atau hapus `package-lock.json` bila hanya memakai bun.
+- Server Action (login, tombol aksi dashboard) dan tampilan responsif di viewport nyata tidak diuji otomatis di repo, karena butuh browser automation.
+
+> Perhatikan baris **skipped** di akhir `npm test`. Smoke UI dan beberapa pemeriksaan dilewati (bukan gagal) saat prasyaratnya tidak ada, mis. belum `build` atau `bun` tidak terpasang.
+
 ## Perintah yang Tersedia
 
 | Perintah | Deskripsi |
@@ -162,6 +206,8 @@ Untuk menjalankan build production secara lokal: `bun run build && bun run start
 | `bun run start` | Menjalankan hasil production build |
 | `bun run lint` | Menjalankan ESLint |
 | `bunx tsc --noEmit` | Pengecekan tipe TypeScript strict |
+| `npm test` | Seluruh test (unit, API, UI smoke, kualitas); lihat bagian Pengujian |
+| `npm run test:db:setup` | Membuat database test (`*_test`) dan menerapkan migrasi |
 | `bun run db:seed` | Mengisi akun admin awal dan data contoh |
 | `bun run db:seed -- --reset` | Menghapus data contoh (jadwal, warta + file PDF, kartu, renungan) lalu seed ulang |
 | `bunx prisma migrate deploy` | Menerapkan migrasi database yang belum dijalankan |
@@ -179,6 +225,7 @@ JCB_v2/
 │   ├── schema.prisma     # Skema database Prisma
 │   └── seed.ts           # Seeder akun admin & data contoh
 ├── storage/              # Penyimpanan file lokal (di-gitignore)
+├── tests/                # Test integrasi API, smoke UI, kualitas, dan helper (env, DB, HTTP)
 ├── src/
 │   ├── actions/          # Next.js Server Actions (mutasi UI admin)
 │   ├── app/
@@ -189,7 +236,7 @@ JCB_v2/
 │   ├── lib/              # Helper API, guard, storage, prisma, phone, rateLimit
 │   ├── services/         # Logika bisnis & query database
 │   ├── types/            # Tipe TypeScript frontend
-│   └── validators/       # Skema validasi Zod v4
+│   └── validators/       # Skema validasi Zod v4 (test unit ditulis berdampingan: *.test.ts)
 ├── BACKEND.md            # Kontrak resmi API Backend
 ├── architecture.md       # Arsitektur proyek
 ├── PRD.md                # Dokumen kebutuhan produk

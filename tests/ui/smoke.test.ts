@@ -1,0 +1,190 @@
+import "../helpers/env";
+import assert from "node:assert/strict";
+import { after, before, describe, test } from "node:test";
+import { createSessionToken, SESSION_COOKIE } from "@/lib/session";
+import { prisma, resetDatabase } from "../helpers/db";
+import { TEST_ADMIN_KEY } from "../helpers/env";
+import { hasBuild, startServer, type TestServer } from "../helpers/server";
+
+/**
+ * Smoke test UI di level HTTP: menjalankan `next start` sungguhan terhadap DB/storage test,
+ * lalu memeriksa HTML hasil render server. Tidak menguji viewport nyata; untuk itu lihat tests/browser/.
+ * Syarat: sudah `npm run build`.
+ */
+const built = hasBuild();
+
+let server: TestServer | undefined;
+let base = "";
+let cardToken = "";
+
+const html = async (p: string, init?: RequestInit) => {
+  const res = await fetch(`${base}${p}`, { redirect: "manual", ...init });
+  return { res, text: await res.text() };
+};
+
+describe("[T-UI-01] antarmuka aplikasi (smoke, HTTP)", { skip: !built && "belum ada build; jalankan `npm run build`" }, () => {
+  before(async () => {
+    await resetDatabase();
+    await prisma.worshipSchedule.createMany({
+      data: [
+        { title: "Ibadah Raya Uji", category: "IBADAH_RAYA", startsAt: new Date("2099-01-10T02:00:00Z"), location: "Ruang Utama Uji", speaker: "Pdt. Penguji" },
+        { title: "Youth Night Uji", category: "YOUTH_PEMUDA", startsAt: new Date("2099-01-11T11:00:00Z"), location: "Aula Uji", speaker: "Kak Penguji" },
+      ],
+    });
+    await prisma.bulletin.create({
+      data: { title: "Warta Uji Desember", summary: "Ringkasan uji", publishedAt: new Date("2026-12-13T00:00:00Z"), storageKey: "warta/uji.pdf", fileName: "uji.pdf", fileSize: 10 },
+    });
+    cardToken = "tokenUjiAcak0123456789abcdefghijklmnopqrstuv";
+    await prisma.memberRegistration.create({
+      data: {
+        fullName: "Jemaat Uji Kartu", birthDate: new Date("1990-01-01T00:00:00Z"), residence: "Jl. Uji 1",
+        waNumber: "6281999888777", status: "APPROVED", cardNumber: "2026-12-01", cardToken, approvedAt: new Date(),
+      },
+    });
+
+    server = await startServer();
+    base = server.base;
+  });
+
+  after(async () => {
+    server?.stop();
+    await prisma.$disconnect();
+  });
+
+  describe("halaman publik dapat dibuka", () => {
+    for (const p of ["/", "/gereja", "/ibadah", "/warta", "/pelayanan", "/kartu-jemaat", "/login"]) {
+      test(`${p} → 200 dengan viewport meta dan bahasa id`, async () => {
+        const { res, text } = await html(p);
+        assert.equal(res.status, 200);
+        assert.match(text, /<meta name="viewport" content="width=device-width/);
+        assert.match(text, /<html[^>]*lang="id"/);
+      });
+    }
+
+    test("halaman yang sudah dihapus (/acara, /memberi) dan rute asing: 404", async () => {
+      for (const p of ["/acara", "/memberi", "/tidak-ada"]) assert.equal((await html(p)).res.status, 404, p);
+    });
+  });
+
+  describe("navigasi", () => {
+    test("navbar memuat tautan utama; tidak ada tautan ke area admin/acara/memberi di halaman publik", async () => {
+      for (const p of ["/", "/ibadah", "/warta"]) {
+        const { text } = await html(p);
+        for (const href of ["/", "/gereja", "/ibadah", "/warta", "/pelayanan", "/kartu-jemaat"]) {
+          assert.ok(text.includes(`href="${href}"`), `${p} tidak memuat tautan ${href}`);
+        }
+        for (const bad of ['href="/admin"', 'href="/acara"', 'href="/memberi"']) {
+          assert.ok(!text.includes(bad), `${p} masih memuat ${bad}`);
+        }
+      }
+    });
+
+    test("tombol menu mobile ada dan hanya tampil di layar kecil (class lg:hidden); menu desktop disembunyikan di mobile", async () => {
+      const { text } = await html("/");
+      const burger = text.match(/<button[^>]*aria-label="Buka menu navigasi"[^>]*>/)?.[0] ?? "";
+      assert.ok(burger.includes("lg:hidden"), "tombol menu mobile harus disembunyikan di layar lg ke atas");
+      assert.match(text, /<nav aria-label="Navigasi utama" class="hidden lg:flex/);
+    });
+
+    test("logo resmi tampil di navbar", async () => {
+      assert.match((await html("/")).text, /logo-jcb\.png/);
+    });
+  });
+
+  describe("halaman jadwal", () => {
+    test("beranda dan /ibadah menampilkan jadwal dari database beserta lokasi dan pembicara", async () => {
+      for (const p of ["/", "/ibadah"]) {
+        const { text } = await html(p);
+        for (const s of ["Ibadah Raya Uji", "Youth Night Uji", "Ruang Utama Uji", "Pdt. Penguji"]) {
+          assert.ok(text.includes(s), `${p} tidak menampilkan "${s}"`);
+        }
+      }
+    });
+
+    test("filter kategori tersedia", async () => {
+      const { text } = await html("/ibadah");
+      for (const c of ["Semua Kategori", "Ibadah Raya", "Youth &amp; Pemuda", "Anak &amp; Keluarga", "Doa &amp; Puasa"]) {
+        assert.ok(text.includes(c), c);
+      }
+    });
+  });
+
+  describe("halaman warta", () => {
+    test("menampilkan warta dari database dan tidak membocorkan storage key", async () => {
+      const { text } = await html("/warta");
+      assert.ok(text.includes("Warta Uji Desember"));
+      assert.ok(!text.includes("warta/uji.pdf"));
+    });
+  });
+
+  describe("formulir", () => {
+    test("/pelayanan: field wajib dan lima pilihan departemen", async () => {
+      const { text } = await html("/pelayanan");
+      for (const s of ["Nama Lengkap Sesuai KTP", "Nomor WhatsApp", "Email", "Kelompok Sel / Connect Group", "Kirim Formulir Komitmen Pelayanan"]) {
+        assert.ok(text.includes(s), s);
+      }
+      assert.equal((text.match(/<option value="(worship|media|usher|counseling|kids)"/g) ?? []).length, 5);
+    });
+
+    test("/kartu-jemaat memuat formulir pendaftaran", async () => {
+      const { text } = await html("/kartu-jemaat");
+      assert.match(text, /<form/);
+      assert.match(text, /Nama Lengkap/i);
+    });
+
+    test("/login: input email & password, tanpa kredensial bawaan tampil di halaman", async () => {
+      const { text } = await html("/login");
+      assert.match(text, /type="email"/);
+      assert.match(text, /type="password"/);
+      assert.ok(!text.includes("AdminJcb123"));
+    });
+  });
+
+  describe("kartu jemaat publik (privasi)", () => {
+    test("tautan token valid menampilkan kartu tanpa nomor WA", async () => {
+      const { res, text } = await html(`/kartu/${cardToken}`);
+      assert.equal(res.status, 200);
+      assert.ok(text.includes("Jemaat Uji Kartu"));
+      assert.ok(text.includes("2026-12-01"));
+      assert.ok(!text.includes("6281999888777"));
+      assert.ok(!text.includes("081999888777"));
+    });
+
+    test("token salah: 404", async () => {
+      assert.equal((await html("/kartu/salah")).res.status, 404);
+    });
+  });
+
+  describe("area admin", () => {
+    test("tanpa login /admin dan semua sub-menu diarahkan ke /login", async () => {
+      for (const p of ["/admin", "/admin/jadwal-ibadah", "/admin/warta", "/admin/saat-teduh", "/admin/kartu-jemaat", "/admin/pelayanan"]) {
+        const { res } = await html(p);
+        assert.equal(res.status, 307, p);
+        assert.ok((res.headers.get("location") ?? "").endsWith("/login"), p);
+      }
+    });
+
+    test("x-admin-key saja tidak membuka halaman admin (hanya untuk API)", async () => {
+      const { res } = await html("/admin", { headers: { "x-admin-key": TEST_ADMIN_KEY } });
+      assert.equal(res.status, 307);
+    });
+
+    test("dengan sesi valid: dashboard tampil lengkap dengan seluruh menu, tombol keluar, dan tanpa role", async () => {
+      const token = createSessionToken({ uid: "u1", email: "admin@jcbpermata.org", name: "Admin Uji" });
+      const { res, text } = await html("/admin", { headers: { cookie: `${SESSION_COOKIE}=${token}` } });
+      assert.equal(res.status, 200);
+      for (const s of ["Ringkasan Dashboard", "Aksi Instan", "Kartu Jemaat", "Jadwal Ibadah", "Warta Jemaat", "Saat Teduh", "Pendaftar Pelayanan", "Keluar"]) {
+        assert.ok(text.includes(s), s);
+      }
+      assert.ok(!/SUPER_ADMIN|ADMIN_ACARA/.test(text));
+
+      const login = await html("/login", { headers: { cookie: `${SESSION_COOKIE}=${token}` } });
+      assert.equal(login.res.status, 307); // sudah login → dialihkan
+    });
+
+    test("cookie sesi palsu ditolak", async () => {
+      const { res } = await html("/admin", { headers: { cookie: `${SESSION_COOKIE}=palsu.palsu` } });
+      assert.equal(res.status, 307);
+    });
+  });
+});

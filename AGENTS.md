@@ -53,6 +53,7 @@ Sebelum mulai mengoding, Agent wajib membaca file panduan utama:
 - **Tanpa mockup:** jangan menambah tombol, form, atau data tampilan yang tidak terhubung ke backend. Jika fiturnya belum dibangun, jangan tampilkan UI-nya. Konten statis hanya untuk teks profil/penjelasan.
 - **Status saat ini:** halaman publik, login admin, dashboard, dan modul jadwal ibadah, warta, saat teduh, kartu jemaat, serta pelayanan sudah terintegrasi dengan database.
 - **Di luar lingkup:** fitur Acara dan Keuangan sudah dihapus. Jangan dibangun kembali tanpa memperbarui `PRD.md` terlebih dahulu.
+- **Pengujian:** setiap endpoint, validator, atau alur UI baru harus disertai test (lihat bagian Pengujian di `README.md`). Jalankan `npm test` sebelum selesai. Test memakai database `*_test` terpisah, jangan diarahkan ke data asli. Endpoint admin baru wajib masuk matriks `PROTECTED` di `tests/api/admin-security.test.ts`.
 - **Setiap perubahan skema:** buat migrasi Prisma, perbarui `architecture.md` (bagian Data Stores) dan `BACKEND.md`, serta sesuaikan seeder bila perlu.
 
 <!-- BEGIN:nextjs-agent-rules -->
