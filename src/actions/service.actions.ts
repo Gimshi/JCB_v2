@@ -14,7 +14,7 @@ export async function updateServiceStatusAction(
   id: string,
   status: string,
 ): Promise<ApiResult<ServiceApplicationDto>> {
-  const auth = await authorize(["SUPER_ADMIN"]);
+  const auth = await authorize();
   if (!auth.ok) return auth;
 
   const parsed = serviceStatusBody.safeParse({ status });
@@ -39,7 +39,7 @@ export async function updateServiceStatusAction(
 }
 
 export async function deleteServiceApplicationAction(id: string): Promise<ApiResult<{ id: string }>> {
-  const auth = await authorize(["SUPER_ADMIN"]);
+  const auth = await authorize();
   if (!auth.ok) return auth;
   try {
     if (!(await deleteApplication(id))) {

@@ -1,4 +1,4 @@
-import { PrismaClient, PublishStatus, Role, WorshipCategory } from "@prisma/client";
+import { PrismaClient, PublishStatus, WorshipCategory } from "@prisma/client";
 import { hashPassword } from "../src/lib/password";
 import { storage } from "../src/lib/storage";
 
@@ -251,36 +251,16 @@ async function main() {
     where: { email: adminEmail },
     create: {
       email: adminEmail,
-      name: "Super Admin JCB Permata",
-      role: Role.SUPER_ADMIN,
+      name: "Admin JCB Permata",
       passwordHash: hashPassword(adminPassword),
     },
-    // Seeder adalah sumber kebenaran akun awal: nama, role, dan password selalu disinkronkan.
+    // Seeder adalah sumber kebenaran akun awal: nama dan password selalu disinkronkan.
     update: {
-      name: "Super Admin JCB Permata",
-      role: Role.SUPER_ADMIN,
+      name: "Admin JCB Permata",
       passwordHash: hashPassword(adminPassword),
     },
   });
-  console.log(`[seed] Akun admin disinkronkan: ${adminEmail} (role: SUPER_ADMIN).`);
-
-  const acaraEmail = process.env.SEED_ACARA_EMAIL ?? "acara@jcbpermata.org";
-  const acaraPassword = process.env.SEED_ACARA_PASSWORD ?? "AcaraJcb123!";
-  await prisma.user.upsert({
-    where: { email: acaraEmail },
-    create: {
-      email: acaraEmail,
-      name: "Admin Acara JCB Permata",
-      role: Role.ADMIN_ACARA,
-      passwordHash: hashPassword(acaraPassword),
-    },
-    update: {
-      name: "Admin Acara JCB Permata",
-      role: Role.ADMIN_ACARA,
-      passwordHash: hashPassword(acaraPassword),
-    },
-  });
-  console.log(`[seed] Akun admin acara disinkronkan: ${acaraEmail} (role: ADMIN_ACARA).`);
+  console.log(`[seed] Akun admin disinkronkan: ${adminEmail}.`);
 }
 
 main()

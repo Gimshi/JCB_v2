@@ -7,23 +7,11 @@ generator client {
   provider = "prisma-client-js"
 }
 
-enum Role {
-  SUPER_ADMIN
-  ADMIN_ACARA
-}
-
-enum EventStatus {
-  DRAFT
-  PUBLISHED
-  ARCHIVED
-}
-
 model User {
   id                    String                 @id @default(cuid())
   email                 String                 @unique
   name                  String
   passwordHash          String?
-  role                  Role                   @default(ADMIN_ACARA)
   avatarUrl             String?
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
@@ -32,28 +20,9 @@ model User {
   @@map("users")
 }
 
-model Event {
-  id          String      @id @default(cuid())
-  title       String
-  slug        String      @unique
-  description String?     @db.Text
-  dateStart   DateTime
-  dateEnd     DateTime?
-  location    String
-  campus      String?     @default("Surabaya Main Campus")
-  category    String?     @default("Ibadah Raya")
-  bannerUrl   String?
-  status      EventStatus @default(PUBLISHED)
-  featured    Boolean     @default(false)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-
-  @@map("events")
-}
-
 model AuditLog {
   id        String   @id @default(cuid())
-  action    String   // CREATE_TRANSACTION, UPDATE_EVENT, dsb
+  action    String   // LOGIN, dsb
   details   String?  @db.Text
   ipAddress String?
   userId    String

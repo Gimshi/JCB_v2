@@ -138,9 +138,8 @@ bun run db:seed
 Seeder membuat akun admin awal, 4 jadwal ibadah, 2 warta PDF (file fisik di `./storage/warta/`), dan 4 data pendaftaran kartu jemaat:
 - **Email:** `admin@jcbpermata.org` (ubah lewat `SEED_ADMIN_EMAIL`)
 - **Password:** `AdminJcb123!` (ubah lewat `SEED_ADMIN_PASSWORD`)
-- **Role:** `SUPER_ADMIN`
 
-Seeder menyinkronkan akun awal setiap dijalankan (nama, role, dan password mengikuti `SEED_ADMIN_*`/`SEED_ACARA_*`), jadi ubah password di `.env` lalu jalankan `bun run db:seed` untuk menggantinya. Akun kedua: `acara@jcbpermata.org` / `AcaraJcb123!` (role `ADMIN_ACARA`, tanpa akses data pribadi jemaat). Data contoh tidak diduplikasi. Untuk mengembalikan data contoh ke kondisi awal: `bun run db:seed -- --reset`.
+Seeder menyinkronkan akun admin setiap dijalankan (nama dan password mengikuti `SEED_ADMIN_*`), jadi ubah password di `.env` lalu jalankan `bun run db:seed` untuk menggantinya. Hanya ada satu jenis akun: admin, dengan akses ke seluruh menu. Data contoh tidak diduplikasi. Untuk mengembalikan data contoh ke kondisi awal: `bun run db:seed -- --reset`.
 
 **6. Jalankan**
 

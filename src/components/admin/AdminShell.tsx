@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, LogOut, Menu, Shield, X } from "lucide-react";
-import type { Role } from "@prisma/client";
 import BrandLogo from "@/components/shared/BrandLogo";
 import { logoutAction } from "@/actions/auth.actions";
 import AdminNav from "./AdminNav";
@@ -11,7 +10,6 @@ import AdminNav from "./AdminNav";
 export interface AdminUser {
   name: string;
   email: string;
-  role: Role;
 }
 
 function SidebarBrand() {
@@ -38,7 +36,7 @@ function SidebarFooter({ user, onNavigate }: { user: AdminUser; onNavigate?: () 
         <p className="truncate">{user.email}</p>
         <p className="flex items-center gap-1.5">
           <Shield className="w-3.5 h-3.5 text-secondary-fixed shrink-0" />
-          <span>Role: {user.role}</span>
+          <span>Administrator</span>
         </p>
       </div>
       <Link
@@ -114,7 +112,7 @@ export default function AdminShell({ children, user }: { children: React.ReactNo
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <AdminNav role={user.role} onNavigate={() => setDrawerOpen(false)} />
+              <AdminNav onNavigate={() => setDrawerOpen(false)} />
             </div>
             <SidebarFooter user={user} onNavigate={() => setDrawerOpen(false)} />
           </aside>
@@ -125,7 +123,7 @@ export default function AdminShell({ children, user }: { children: React.ReactNo
       <aside className="hidden lg:flex lg:w-64 bg-primary text-on-primary p-6 flex-col justify-between shrink-0 sticky top-0 h-screen">
         <div className="space-y-8 overflow-y-auto">
           <SidebarBrand />
-          <AdminNav role={user.role} />
+          <AdminNav />
         </div>
         <SidebarFooter user={user} />
       </aside>

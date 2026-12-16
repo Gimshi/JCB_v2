@@ -13,7 +13,7 @@ import {
 import { memberDecisionBody } from "@/validators/member";
 
 export async function approveMemberAction(id: string): Promise<ApiResult<AdminMemberDto>> {
-  const auth = await authorize(["SUPER_ADMIN"]);
+  const auth = await authorize();
   if (!auth.ok) return auth;
 
   try {
@@ -45,7 +45,7 @@ export async function rejectMemberAction(
   id: string,
   reason: string,
 ): Promise<ApiResult<AdminMemberDto>> {
-  const auth = await authorize(["SUPER_ADMIN"]);
+  const auth = await authorize();
   if (!auth.ok) return auth;
 
   const parsed = memberDecisionBody.safeParse({ action: "reject", reason });

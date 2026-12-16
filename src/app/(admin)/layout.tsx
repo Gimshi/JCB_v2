@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
   return (
-    <AdminShell user={{ name: session.name, email: session.email, role: session.role }}>
+    <AdminShell user={{ name: session.name, email: session.email }}>
       {children}
     </AdminShell>
   );

@@ -19,8 +19,7 @@ interface MenuCard {
 
 export default async function AdminDashboardPage() {
   const session = await requireSession();
-  const personal = session.role === "SUPER_ADMIN";
-  const s = await getDashboardSummary(personal);
+  const s = await getDashboardSummary();
 
   const cards: MenuCard[] = [
     {
@@ -49,8 +48,7 @@ export default async function AdminDashboardPage() {
       badge: s.devotionals.draft > 0 ? `${s.devotionals.draft} draft` : undefined,
     },
   ];
-  if (personal) {
-    cards.unshift(
+  cards.unshift(
       {
         href: "/admin/kartu-jemaat",
         title: "Kartu Jemaat",
@@ -69,8 +67,7 @@ export default async function AdminDashboardPage() {
         detail: s.applications.fresh > 0 ? "Segera hubungi calon pelayan." : "Tidak ada pendaftar baru.",
         badge: s.applications.fresh > 0 ? "Perlu tindakan" : undefined,
       },
-    );
-  }
+  );
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
@@ -117,7 +114,6 @@ export default async function AdminDashboardPage() {
           members={s.members.pendingItems}
           applications={s.applications.freshItems}
           drafts={s.devotionals.drafts}
-          canManagePersonal={personal}
         />
       </section>
     </div>

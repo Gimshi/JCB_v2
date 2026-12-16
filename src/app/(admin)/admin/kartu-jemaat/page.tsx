@@ -1,11 +1,9 @@
 import MemberRequests from "@/components/admin/MemberRequests";
-import { requireSession } from "@/lib/auth";
 import { listAdminRegistrations } from "@/services/memberService";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminKartuJemaatPage() {
-  await requireSession("/admin/kartu-jemaat");
   const { items } = await listAdminRegistrations({ page: 1, pageSize: 100, q: undefined });
 
   return (

@@ -1,5 +1,4 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { canAccessPath } from "@/lib/access";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 
 /** Lapis pertama proteksi: /admin wajib login; /login dilewati bila sudah login. */
@@ -9,9 +8,6 @@ export function proxy(request: NextRequest) {
 
   if (pathname.startsWith("/admin")) {
     if (!session) return NextResponse.redirect(new URL("/login", request.url));
-    if (!canAccessPath(session.role, pathname)) {
-      return NextResponse.redirect(new URL("/admin", request.url));
-    }
   }
 
   if (pathname === "/login" && session) {

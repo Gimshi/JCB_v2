@@ -35,9 +35,9 @@ export async function POST(request: Request) {
   }
 }
 
-/** Admin (SUPER_ADMIN): daftar pendaftar pelayanan. */
+/** Admin: daftar pendaftar pelayanan. */
 export async function GET(request: Request) {
-  const denied = requireAdmin(request, ["SUPER_ADMIN"]);
+  const denied = requireAdmin(request);
   if (denied) return denied;
   try {
     const params = Object.fromEntries(new URL(request.url).searchParams);

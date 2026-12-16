@@ -342,62 +342,6 @@ export default async function HomePage() {
       </section>
 
       {/* ========================================== */}
-      {/* 5. SPLIT EDITORIAL FEATURE (DARK CARD) */}
-      {/* ========================================== */}
-      <section className="w-full bg-surface py-12 px-6 lg:px-12">
-        <div className="max-w-7xl mx-auto rounded-3xl overflow-hidden bg-primary text-on-primary shadow-2xl">
-          <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[500px]">
-            {/* Left Side Image */}
-            <div className="lg:col-span-5 relative h-72 lg:h-auto overflow-hidden">
-              <img
-                className="w-full h-full object-cover"
-                alt="Pastoral prayer moment"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCP5rKOORxhxQ5DCOmqzON9JnC337gRMepS6HF2YbbhjfkaK4aNEoHZtQ3HcfhbXfaTntgBj0czkz134xJpj4LHNEriTU_zz3FIIcgwAA_zQvk0BIn5uiOu1VFOQdIWMVcDIr3lUYejOcj7jA0iUN433RC5kPnK43nLF8ZE6Za0Dn7L1BnlU2fsIpLIvTsof4EFctlpGcLKfVu4vkUN41tU0WhbtHFp1YiFN7N4lHu3nhCchzqf4W8"
-              />
-              <div className="absolute inset-0 bg-primary/20"></div>
-            </div>
-
-            {/* Right Side Dark Editorial Content */}
-            <div className="lg:col-span-7 p-8 md:p-14 lg:p-16 flex flex-col justify-center space-y-6">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-secondary-fixed">
-                PENGELOLAAN YANG TRANSPARAN • SINODE GMS
-              </span>
-              <h2 className="font-serif text-3xl sm:text-4xl text-on-primary font-normal leading-tight">
-                Memberi dengan Sukacita, Memperluas Kerajaan-Nya
-              </h2>
-              <p className="text-sm text-on-primary-container max-w-xl font-light leading-relaxed">
-                Setiap benih persepuluhan dan persembahan kasih dialokasikan secara akuntabel untuk pembangunan pos misi pedalaman, kesejahteraan pelayan Tuhan di perintisan, serta aksi sosial tanggap bencana nasional. Diaudit tahunan secara independen dengan opini Wajar Tanpa Pengecualian (WTP).
-              </p>
-              <div className="grid grid-cols-2 gap-6 pt-2 max-w-md">
-                <div className="bg-surface-container-highest/10 rounded-xl p-4 border border-white/10">
-                  <span className="font-serif text-3xl text-on-primary">100%</span>
-                  <p className="text-xs text-on-primary-container mt-1">Audit Akuntansi WTP Berkelanjutan</p>
-                </div>
-                <div className="bg-surface-container-highest/10 rounded-xl p-4 border border-white/10">
-                  <span className="font-serif text-3xl text-on-primary">34</span>
-                  <p className="text-xs text-on-primary-container mt-1">Provinsi Terjangkau Program Kasih</p>
-                </div>
-              </div>
-              <div className="pt-4 flex flex-wrap items-center gap-4">
-                <Link
-                  href="/memberi"
-                  className="inline-flex items-center justify-center px-8 py-3 rounded-full bg-surface text-primary text-xs font-semibold uppercase tracking-widest transition-transform hover:-translate-y-0.5 shadow-md"
-                >
-                  Alokasi Persembahan
-                </Link>
-                <Link
-                  href="/memberi#laporan"
-                  className="inline-flex items-center justify-center px-8 py-3 rounded-full bg-primary-container text-on-primary text-xs font-semibold uppercase tracking-widest border border-white/20 transition-colors hover:bg-surface-container-highest/20"
-                >
-                  Laporan Audit Tahunan
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================== */}
       {/* 6. PULL-QUOTE / PASTORAL MESSAGE SECTION */}
       {/* ========================================== */}
       <section className="w-full bg-surface py-28 px-6 lg:px-12">

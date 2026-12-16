@@ -9,7 +9,7 @@ const NOT_FOUND = () => fail("NOT_FOUND", "Pendaftaran pelayanan tidak ditemukan
 
 /** Admin: ubah status tindak lanjut. */
 export async function PATCH(request: Request, ctx: Ctx) {
-  const denied = requireAdmin(request, ["SUPER_ADMIN"]);
+  const denied = requireAdmin(request);
   if (denied) return denied;
   try {
     const { id } = await ctx.params;
@@ -26,7 +26,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
 
 /** Admin: hapus pendaftaran. */
 export async function DELETE(request: Request, ctx: Ctx) {
-  const denied = requireAdmin(request, ["SUPER_ADMIN"]);
+  const denied = requireAdmin(request);
   if (denied) return denied;
   try {
     const { id } = await ctx.params;

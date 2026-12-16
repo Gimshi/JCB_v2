@@ -1,5 +1,4 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { Role } from "@prisma/client";
 
 export const SESSION_COOKIE = "jcb_session";
 export const SESSION_TTL_SECONDS = 60 * 60 * 8; // 8 jam
@@ -8,7 +7,6 @@ export interface SessionPayload {
   uid: string;
   email: string;
   name: string;
-  role: Role;
   exp: number; // epoch detik
 }
 
@@ -50,7 +48,7 @@ export function verifySessionToken(token: string | undefined | null, now = Date.
   try {
     const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as SessionPayload;
     if (typeof payload.exp !== "number" || payload.exp * 1000 <= now) return null;
-    if (!payload.uid || !payload.role) return null;
+    if (!payload.uid) return null;
     return payload;
   } catch {
     return null;

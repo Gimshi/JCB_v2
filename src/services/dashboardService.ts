@@ -19,8 +19,7 @@ export interface DashboardSummary {
   };
 }
 
-/** `includePersonal`: hanya SUPER_ADMIN yang boleh melihat ringkasan data pribadi jemaat. */
-export async function getDashboardSummary(includePersonal: boolean): Promise<DashboardSummary> {
+export async function getDashboardSummary(): Promise<DashboardSummary> {
   const now = new Date();
   const [
     upcoming,
@@ -43,15 +42,11 @@ export async function getDashboardSummary(includePersonal: boolean): Promise<Das
     prisma.devotional.count({ where: { status: "PUBLISHED" } }),
     prisma.devotional.count({ where: { status: "DRAFT" } }),
     prisma.devotional.findMany({ where: { status: "DRAFT" }, orderBy: { date: "desc" }, take: 3 }),
-    includePersonal ? prisma.memberRegistration.count({ where: { status: "PENDING" } }) : 0,
-    includePersonal ? prisma.memberRegistration.count({ where: { status: "APPROVED" } }) : 0,
-    includePersonal
-      ? prisma.memberRegistration.findMany({ where: { status: "PENDING" }, orderBy: { createdAt: "asc" }, take: 3 })
-      : [],
-    includePersonal ? prisma.serviceApplication.count({ where: { status: "NEW" } }) : 0,
-    includePersonal
-      ? prisma.serviceApplication.findMany({ where: { status: "NEW" }, orderBy: { createdAt: "asc" }, take: 3 })
-      : [],
+    prisma.memberRegistration.count({ where: { status: "PENDING" } }),
+    prisma.memberRegistration.count({ where: { status: "APPROVED" } }),
+    prisma.memberRegistration.findMany({ where: { status: "PENDING" }, orderBy: { createdAt: "asc" }, take: 3 }),
+    prisma.serviceApplication.count({ where: { status: "NEW" } }),
+    prisma.serviceApplication.findMany({ where: { status: "NEW" }, orderBy: { createdAt: "asc" }, take: 3 }),
   ]);
 
   return {

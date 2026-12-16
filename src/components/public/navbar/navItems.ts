@@ -9,8 +9,6 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
   { href: "/ibadah", label: "Ibadah" },
   { href: "/warta", label: "Warta" },
   { href: "/pelayanan", label: "Pelayanan" },
-  { href: "/acara", label: "Acara" },
-  { href: "/memberi", label: "Memberi" },
 ];
 
 export const SERVICE_NAV_ITEMS: NavItem[] = [

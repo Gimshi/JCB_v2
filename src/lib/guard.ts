@@ -1,5 +1,4 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import type { Role } from "@prisma/client";
 import { fail } from "@/lib/api";
 import { readCookie, SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 
@@ -16,16 +15,9 @@ function digest(value: string): Buffer {
  *   const denied = requireAdmin(request);
  *   if (denied) return denied;
  */
-export function requireAdmin(
-  request: Request,
-  allowedRoles: Role[] = ["SUPER_ADMIN", "ADMIN_ACARA"],
-): Response | null {
+export function requireAdmin(request: Request): Response | null {
   const session = verifySessionToken(readCookie(request.headers.get("cookie"), SESSION_COOKIE));
-  if (session) {
-    return allowedRoles.includes(session.role)
-      ? null
-      : fail("FORBIDDEN", "Anda tidak memiliki akses untuk endpoint ini.", 403);
-  }
+  if (session) return null;
 
   const expected = process.env.ADMIN_API_KEY;
   if (!expected) {

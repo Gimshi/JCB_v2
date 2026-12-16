@@ -14,7 +14,7 @@ const NOT_FOUND = () => fail("NOT_FOUND", "Pendaftaran kartu jemaat tidak ditemu
 
 /** Admin: setujui atau tolak pendaftaran kartu jemaat. */
 export async function PATCH(request: Request, ctx: Ctx) {
-  const denied = requireAdmin(request, ["SUPER_ADMIN"]);
+  const denied = requireAdmin(request);
   if (denied) return denied;
 
   try {

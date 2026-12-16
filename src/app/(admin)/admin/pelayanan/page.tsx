@@ -1,11 +1,9 @@
 import ServiceApplications from "@/components/admin/ServiceApplications";
-import { requireSession } from "@/lib/auth";
 import { listApplications } from "@/services/serviceApplicationService";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPelayananPage() {
-  await requireSession("/admin/pelayanan");
   const { items } = await listApplications({ page: 1, pageSize: 100 });
 
   return (

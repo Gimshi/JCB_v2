@@ -31,8 +31,6 @@ services:
       AUTH_SECRET: ${AUTH_SECRET:?Isi AUTH_SECRET di file .env (salin dari .env.example)}
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@jcbpermata.org}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-AdminJcb123!}
-      SEED_ACARA_EMAIL: ${SEED_ACARA_EMAIL:-acara@jcbpermata.org}
-      SEED_ACARA_PASSWORD: ${SEED_ACARA_PASSWORD:-AcaraJcb123!}
       STORAGE_DIR: /data/storage
       SEED_ON_START: ${SEED_ON_START:-0}
     volumes:

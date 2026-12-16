@@ -14,7 +14,6 @@ interface Props {
   members: DashboardSummary["members"]["pendingItems"];
   applications: DashboardSummary["applications"]["freshItems"];
   drafts: DashboardSummary["devotionals"]["drafts"];
-  canManagePersonal: boolean;
 }
 
 function Panel({
@@ -72,7 +71,7 @@ function Row({
   );
 }
 
-export default function InstantActions({ members, applications, drafts, canManagePersonal }: Props) {
+export default function InstantActions({ members, applications, drafts }: Props) {
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -108,8 +107,7 @@ export default function InstantActions({ members, applications, drafts, canManag
         </div>
       )}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {canManagePersonal && (
-          <Panel
+        <Panel
             icon={<CreditCard className="w-4 h-4" />}
             title="Setujui Kartu Jemaat"
             empty="Tidak ada pengajuan menunggu."
@@ -125,10 +123,8 @@ export default function InstantActions({ members, applications, drafts, canManag
                 onClick={() => run(m.id, () => approveMemberAction(m.id))}
               />
             ))}
-          </Panel>
-        )}
-        {canManagePersonal && (
-          <Panel
+        </Panel>
+        <Panel
             icon={<HandHeart className="w-4 h-4" />}
             title="Tindak Lanjut Pelayanan"
             empty="Tidak ada pendaftar baru."
@@ -144,8 +140,7 @@ export default function InstantActions({ members, applications, drafts, canManag
                 onClick={() => run(a.id, () => updateServiceStatusAction(a.id, "CONTACTED"))}
               />
             ))}
-          </Panel>
-        )}
+        </Panel>
         <Panel
           icon={<BookOpen className="w-4 h-4" />}
           title="Terbitkan Renungan"

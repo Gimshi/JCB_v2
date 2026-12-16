@@ -48,7 +48,6 @@ export async function loginAction(input: unknown): Promise<ApiResult<{ redirectT
       uid: user.id,
       email: user.email,
       name: user.name,
-      role: user.role,
     });
     const store = await cookies();
     store.set(SESSION_COOKIE, token, {
