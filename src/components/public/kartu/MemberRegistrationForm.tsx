@@ -246,10 +246,7 @@ export default function MemberRegistrationForm() {
 
             {/* Honeypot: disembunyikan dari pengguna dan pembaca layar, bot biasanya mengisinya */}
             <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-              <label>
-                Website
-                <input type="text" tabIndex={-1} autoComplete="off" {...register("website")} />
-              </label>
+              <input type="text" tabIndex={-1} autoComplete="off" {...register("website")} />
             </div>
 
             <button

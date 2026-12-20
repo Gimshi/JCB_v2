@@ -69,10 +69,14 @@ export default function ServiceForm({ onSuccess }: { onSuccess: () => void }) {
 
       {/* Honeypot: disembunyikan dari pengguna, bot biasanya mengisinya */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label>
-          Website
-          <input tabIndex={-1} autoComplete="off" value={values.website} onChange={set("website")} />
-        </label>
+        <input
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          value={values.website}
+          onChange={set("website")}
+        />
       </div>
 
       <div>

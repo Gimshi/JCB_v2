@@ -98,6 +98,7 @@ export default function Bulletins({ initial }: { initial: Bulletin[] }) {
             editingItem={editingItem}
             submitting={submitting}
             onCancelEdit={() => setEditingItem(null)}
+            onFileSelected={() => setErrorMsg("")}
             onSave={handleSave}
           />
         </div>

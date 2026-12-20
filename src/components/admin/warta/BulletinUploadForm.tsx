@@ -21,6 +21,8 @@ interface BulletinUploadFormProps {
   editingItem: Bulletin | null;
   submitting?: boolean;
   onCancelEdit: () => void;
+  /** Dipanggil saat pengguna memilih berkas baru, agar banner error lama dari server dibersihkan. */
+  onFileSelected?: () => void;
   onSave: (payload: BulletinFormPayload, editingId: string | null) => Promise<boolean | void> | boolean | void;
 }
 
@@ -28,6 +30,7 @@ export default function BulletinUploadForm({
   editingItem,
   submitting = false,
   onCancelEdit,
+  onFileSelected,
   onSave,
 }: BulletinUploadFormProps) {
   const [title, setTitle] = useState(editingItem?.title ?? "");
@@ -37,24 +40,29 @@ export default function BulletinUploadForm({
   const [fileError, setFileError] = useState("");
   const [formError, setFormError] = useState("");
 
-  function handleFileChange(file: File | null) {
+  /** Mengembalikan true jika berkas diterima; false jika ditolak (pesan tampil di bawah area pilih berkas). */
+  function handleFileChange(file: File | null): boolean {
     setFileError("");
+    onFileSelected?.();
     if (!file) {
       setSelectedFile(null);
-      return;
+      return true;
     }
     const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
     if (!isPdf) {
       setSelectedFile(null);
       setFileError("Format tidak didukung. Hanya berkas PDF (.pdf) yang diperbolehkan.");
-      return;
+      return false;
     }
     if (file.size > MAX_SIZE_BYTES) {
       setSelectedFile(null);
-      setFileError("Ukuran berkas melebihi batas maksimum 10 MB.");
-      return;
+      setFileError(
+        `Ukuran berkas ${formatFileSize(Math.round(file.size / 1024))} melebihi batas maksimum 10 MB. Kecilkan ukuran PDF lalu pilih lagi.`
+      );
+      return false;
     }
     setSelectedFile(file);
+    return true;
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -196,7 +204,12 @@ export default function BulletinUploadForm({
             type="file"
             name="file"
             accept="application/pdf,.pdf"
-            onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
+            onChange={(e) => {
+              const input = e.target;
+              const accepted = handleFileChange(input.files?.[0] ?? null);
+              // Kosongkan pilihan yang ditolak agar berkas yang sama bisa dipilih ulang setelah diperbaiki.
+              if (!accepted) input.value = "";
+            }}
             className="sr-only"
           />
 

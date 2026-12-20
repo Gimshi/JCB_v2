@@ -182,7 +182,9 @@ describe("[T-UI-01] antarmuka aplikasi (smoke, HTTP)", { skip: !built && "belum 
       assert.ok(input, "input honeypot tidak dirender");
       assert.match(input, /tabindex="-1"/i);
       assert.match(input, /autoComplete="off"|autocomplete="off"/i);
-      assert.match(text, /aria-hidden="true"[^>]*>\s*<label>\s*Website/);
+      // Tanpa teks label: kata "Website" tidak boleh terbaca sebagai konten halaman.
+      assert.match(text, /aria-hidden="true"[^>]*>\s*<input[^>]*name="website"/);
+      assert.doesNotMatch(text, />\s*Website\s*</);
     });
 
     test("/login: input email & password, tanpa kredensial bawaan tampil di halaman", async () => {

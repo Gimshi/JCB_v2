@@ -2,9 +2,11 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, MapPin } from "lucide-react";
+import Badge from "@/components/ui/atoms/Badge";
 import EmptyState from "@/components/ui/atoms/EmptyState";
-import { weeklySummary } from "@/lib/churchInfo";
+import { CHURCH, WEEKLY_SERVICES } from "@/lib/churchInfo";
+import { categoryBadgeVariant } from "@/lib/worshipCategoryStyle";
 import type { WorshipCategory, WorshipSchedule } from "@/types";
 import ScheduleCard from "./ScheduleCard";
 
@@ -34,7 +36,9 @@ export default function ScheduleCategorySection({
     return sorted.filter((s) => (s.category || "Ibadah Raya") === selectedCategory);
   }, [schedules, selectedCategory]);
 
-  const routine = selectedCategory === "ALL" ? null : weeklySummary(selectedCategory);
+  // Kategori tanpa jadwal bertanggal tetap menampilkan jadwal rutin mingguannya (bukan kosong).
+  const routineItems =
+    selectedCategory === "ALL" ? [] : WEEKLY_SERVICES.filter((w) => w.category === selectedCategory);
 
   return (
     <section id="jadwal-ibadah" className="w-full bg-surface-container-low py-14 md:py-20 px-4 sm:px-6 lg:px-8">
@@ -84,15 +88,42 @@ export default function ScheduleCategorySection({
         </div>
 
         {/* Cards Grid or Empty State */}
-        {filtered.length === 0 ? (
+        {filtered.length === 0 && routineItems.length > 0 ? (
+          <div className="space-y-4">
+            <p className="text-sm text-secondary">
+              Jadwal bertanggal untuk kategori ini belum diumumkan. Berikut jadwal rutin mingguan:
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {routineItems.map((w) => (
+                <article
+                  key={w.label}
+                  className="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-6 space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <Badge variant={categoryBadgeVariant(w.category)}>{w.category}</Badge>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+                      <Clock className="w-3.5 h-3.5 text-secondary" />
+                      {w.time} WIB
+                    </span>
+                  </div>
+                  <h3 className="font-serif text-xl text-primary leading-snug">{w.label}</h3>
+                  <p className="inline-flex items-center gap-1.5 text-xs text-secondary">
+                    <CalendarDays className="w-3.5 h-3.5 shrink-0" />
+                    <span>Setiap hari {w.day}</span>
+                  </p>
+                  <p className="flex items-start gap-2 text-xs text-secondary pt-3 border-t border-outline-variant/25">
+                    <MapPin className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
+                    <span className="text-on-surface font-medium">{CHURCH.address}</span>
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+        ) : filtered.length === 0 ? (
           <EmptyState
             icon={<CalendarDays className="w-5 h-5" />}
             title="Belum ada jadwal pada kategori ini"
-            description={
-              routine
-                ? `Jadwal bertanggal belum diumumkan. Jadwal rutin kategori ini: ${routine}.`
-                : "Jadwal ibadah untuk kategori yang dipilih belum tersedia. Silakan pilih kategori lainnya."
-            }
+            description="Jadwal ibadah untuk kategori yang dipilih belum tersedia. Silakan pilih kategori lainnya."
             action={
               <button
                 type="button"
