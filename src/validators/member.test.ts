@@ -30,6 +30,17 @@ describe("memberRegistrationBody [T-API-03, T-API-04]", () => {
     }
   });
 
+  test("tanggal lahir tidak dikirim: pesan berbahasa Indonesia, bukan pesan bawaan Zod", () => {
+    const { birthDate: _omit, ...rest } = valid;
+    void _omit;
+    const r = memberRegistrationBody.safeParse(rest);
+    assert.equal(r.success, false);
+    if (!r.success) {
+      const issue = r.error.issues.find((i) => i.path[0] === "birthDate");
+      assert.equal(issue?.message, "Tanggal lahir wajib diisi.");
+    }
+  });
+
   test("tanggal lahir mustahil (2026-02-31) ditolak", () => {
     assert.equal(memberRegistrationBody.safeParse({ ...valid, birthDate: "2026-02-31" }).success, false);
   });

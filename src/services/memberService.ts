@@ -1,6 +1,6 @@
 import type { MemberRegistration, Prisma, RegistrationStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { generateCardToken, nextCardNumber } from "@/services/cardNumberService";
+import { generateCardToken, getWibPeriod, MAX_MONTHLY_QUOTA, nextCardNumber } from "@/services/cardNumberService";
 import type { AdminMemberListQuery, MemberRegistrationBody } from "@/validators/member";
 
 const wibDate = new Intl.DateTimeFormat("sv-SE", {
@@ -62,11 +62,21 @@ export interface AdminMemberListResult {
   totalPages: number;
 }
 
+/**
+ * DTO kartu untuk endpoint/halaman publik. Sengaja TANPA `residence` dan `waNumber`:
+ * link kartu dibagikan lewat WhatsApp, jadi data pribadi jemaat tidak boleh ikut terbuka.
+ */
+export interface MonthlyQuotaDto {
+  period: string; // YYYY-MM (WIB)
+  label: string; // mis. "Desember 2026"
+  used: number;
+  max: number;
+}
+
 export interface PublicMemberCardDto {
   cardNumber: string;
   fullName: string;
   birthDate: string; // YYYY-MM-DD
-  residence: string;
   approvedAt: string;
 }
 
@@ -266,7 +276,6 @@ export async function getPublicCardByToken(token: string): Promise<PublicMemberC
       cardNumber: true,
       fullName: true,
       birthDate: true,
-      residence: true,
       approvedAt: true,
     },
   });
@@ -279,7 +288,21 @@ export async function getPublicCardByToken(token: string): Promise<PublicMemberC
     cardNumber: row.cardNumber,
     fullName: row.fullName,
     birthDate: row.birthDate.toISOString().slice(0, 10),
-    residence: row.residence,
     approvedAt: row.approvedAt.toISOString(),
+  };
+}
+
+const monthLabel = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", month: "long", year: "numeric" });
+
+/** Jumlah nomor kartu yang sudah terbit pada bulan berjalan (WIB) dibanding kuota bulanan. */
+export async function getMonthlyCardQuota(now = new Date()): Promise<MonthlyQuotaDto> {
+  const period = getWibPeriod(now);
+  const row = await prisma.cardSequence.findUnique({ where: { period } });
+  return {
+    period,
+    label: monthLabel.format(now),
+    // Approve ke-100 di-rollback, jadi lastNumber tidak pernah melebihi kuota.
+    used: Math.min(row?.lastNumber ?? 0, MAX_MONTHLY_QUOTA),
+    max: MAX_MONTHLY_QUOTA,
   };
 }

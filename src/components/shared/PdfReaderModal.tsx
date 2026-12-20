@@ -89,7 +89,7 @@ export default function PdfReaderModal({ bulletin, onClose }: PdfReaderModalProp
               <article className="w-full max-w-2xl bg-surface-container-lowest rounded-lg shadow-sm border border-outline-variant/30 p-6 sm:p-10 space-y-6">
                 <div className="border-b border-outline-variant/40 pb-4 flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-secondary">
+                    <p className="text-xs font-bold uppercase tracking-[0.22em] text-secondary">
                       JCB Permata • Warta Resmi
                     </p>
                     <h3 className="font-serif text-2xl text-primary mt-1">{bulletin.title}</h3>

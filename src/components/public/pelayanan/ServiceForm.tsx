@@ -56,7 +56,7 @@ export default function ServiceForm({ onSuccess }: { onSuccess: () => void }) {
   }
 
   const err = (k: string) =>
-    fieldErrors[k]?.[0] ? <p className="mt-1 text-[11px] text-red-700">{fieldErrors[k][0]}</p> : null;
+    fieldErrors[k]?.[0] ? <p className="mt-1 text-xs text-red-700">{fieldErrors[k][0]}</p> : null;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -105,8 +105,8 @@ export default function ServiceForm({ onSuccess }: { onSuccess: () => void }) {
       </div>
 
       <div>
-        <label htmlFor="svc-cg" className={labelClass}>Kelompok Sel / Connect Group (CG)</label>
-        <input id="svc-cg" value={values.cgName} onChange={set("cgName")} placeholder="Nama CG / Pemimpin CG Anda saat ini" className={inputClass} />
+        <label htmlFor="svc-cg" className={labelClass}>Kelompok Sel</label>
+        <input id="svc-cg" value={values.cgName} onChange={set("cgName")} placeholder="Nama kelompok sel / pemimpin kelompok Anda saat ini" className={inputClass} />
         {err("cgName")}
       </div>
 

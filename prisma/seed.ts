@@ -45,32 +45,57 @@ function buildSamplePdf(title: string, subtitle: string): Uint8Array {
   return new TextEncoder().encode(body);
 }
 
+const wibYmd = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" });
+
+/**
+ * Waktu (WIB) hari `dow` berikutnya (0=Minggu ... 6=Sabtu) pukul `hhmm`, selalu di masa depan,
+ * supaya data contoh tidak kedaluwarsa dan jadwal publik tidak kosong.
+ */
+function nextWeekdayAt(dow: number, hhmm: string): Date {
+  const now = new Date();
+  const [y, m, d] = wibYmd.format(now).split("-").map(Number);
+  const todayDow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  const at = (extraDays: number) =>
+    new Date(`${new Date(Date.UTC(y, m - 1, d + extraDays)).toISOString().slice(0, 10)}T${hhmm}:00+07:00`);
+  const delta = (dow - todayDow + 7) % 7;
+  const first = at(delta);
+  return first > now ? first : at(delta + 7);
+}
+
+// Jam rutin sama dengan src/lib/churchInfo.ts (WEEKLY_SERVICES).
 const SEED_SCHEDULES = [
   {
-    title: "Ibadah Raya Minggu",
+    title: "Ibadah Raya I",
     category: WorshipCategory.IBADAH_RAYA,
-    startsAt: new Date("2026-12-20T09:00:00+07:00"),
+    startsAt: nextWeekdayAt(0, "07:30"),
+    location: "Ruang Utama JCB Permata",
+    speaker: "Pdt. Daniel Kristiawan",
+  },
+  {
+    title: "Ibadah Raya II",
+    category: WorshipCategory.IBADAH_RAYA,
+    startsAt: nextWeekdayAt(0, "10:00"),
     location: "Ruang Utama JCB Permata",
     speaker: "Pdt. Daniel Kristiawan",
   },
   {
     title: "Youth & Pemuda Night",
     category: WorshipCategory.YOUTH_PEMUDA,
-    startsAt: new Date("2026-12-26T18:30:00+07:00"),
+    startsAt: nextWeekdayAt(6, "17:00"),
     location: "Aula Lantai 2 JCB Permata",
     speaker: "Ev. Samuel Pratama",
   },
   {
     title: "Sekolah Minggu Anak & Keluarga",
     category: WorshipCategory.ANAK_KELUARGA,
-    startsAt: new Date("2026-12-27T09:00:00+07:00"),
+    startsAt: nextWeekdayAt(0, "09:00"),
     location: "Ruang Anak JCB Permata",
     speaker: "Kak Ester Wijaya",
   },
   {
     title: "Doa & Puasa Tengah Minggu",
     category: WorshipCategory.DOA_PUASA,
-    startsAt: new Date("2026-12-30T19:00:00+07:00"),
+    startsAt: nextWeekdayAt(3, "19:00"),
     location: "Kapel Doa JCB Permata",
     speaker: "Pdt. Hendra Gunawan",
   },

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarDays } from "lucide-react";
 import EmptyState from "@/components/ui/atoms/EmptyState";
+import { weeklySummary } from "@/lib/churchInfo";
 import type { WorshipCategory, WorshipSchedule } from "@/types";
 import ScheduleCard from "./ScheduleCard";
 
@@ -17,10 +18,13 @@ const CATEGORIES: ("ALL" | WorshipCategory)[] = [
 
 export default function ScheduleCategorySection({
   schedules,
+  initialCategory = "ALL",
 }: {
   schedules: WorshipSchedule[];
+  /** Kategori yang aktif saat halaman dibuka (mis. dari tautan `/ibadah?kategori=...`). */
+  initialCategory?: "ALL" | WorshipCategory;
 }) {
-  const [selectedCategory, setSelectedCategory] = useState<"ALL" | WorshipCategory>("ALL");
+  const [selectedCategory, setSelectedCategory] = useState<"ALL" | WorshipCategory>(initialCategory);
 
   const filtered = useMemo(() => {
     const sorted = [...schedules].sort((a, b) =>
@@ -30,12 +34,14 @@ export default function ScheduleCategorySection({
     return sorted.filter((s) => (s.category || "Ibadah Raya") === selectedCategory);
   }, [schedules, selectedCategory]);
 
+  const routine = selectedCategory === "ALL" ? null : weeklySummary(selectedCategory);
+
   return (
     <section id="jadwal-ibadah" className="w-full bg-surface-container-low py-14 md:py-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary">
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-secondary">
               JADWAL IBADAH MINGGUAN
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl text-primary font-normal">
@@ -49,7 +55,7 @@ export default function ScheduleCategorySection({
 
           <Link
             href="/ibadah"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-primary hover:text-secondary shrink-0"
+            className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-semibold uppercase tracking-widest text-primary hover:text-secondary shrink-0"
           >
             <span>Lihat Semua Ibadah</span>
             <ArrowRight className="w-4 h-4" />
@@ -82,7 +88,11 @@ export default function ScheduleCategorySection({
           <EmptyState
             icon={<CalendarDays className="w-5 h-5" />}
             title="Belum ada jadwal pada kategori ini"
-            description="Jadwal ibadah untuk kategori yang dipilih belum tersedia. Silakan pilih kategori lainnya."
+            description={
+              routine
+                ? `Jadwal bertanggal belum diumumkan. Jadwal rutin kategori ini: ${routine}.`
+                : "Jadwal ibadah untuk kategori yang dipilih belum tersedia. Silakan pilih kategori lainnya."
+            }
             action={
               <button
                 type="button"

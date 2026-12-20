@@ -4,18 +4,27 @@ import { useMemo, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { approveMemberAction, rejectMemberAction } from "@/actions/member.actions";
 import MemberCardPreviewModal from "@/components/shared/MemberCardPreviewModal";
+import type { MonthlyQuotaDto } from "@/services/memberService";
 import type { MemberCardRequest, RequestStatus } from "@/types";
 import MemberRequestsFilterBar from "./kartu/MemberRequestsFilterBar";
 import MemberRequestsTable from "./kartu/MemberRequestsTable";
+import QuotaIndicator from "./kartu/QuotaIndicator";
 import RejectRequestModal from "./kartu/RejectRequestModal";
 
-export default function MemberRequests({ initial }: { initial: MemberCardRequest[] }) {
+export default function MemberRequests({
+  initial,
+  initialQuota,
+}: {
+  initial: MemberCardRequest[];
+  initialQuota: MonthlyQuotaDto;
+}) {
   const [items, setItems] = useState<MemberCardRequest[]>(initial);
   const [tab, setTab] = useState<RequestStatus | "ALL">("PENDING");
   const [search, setSearch] = useState("");
   const [preview, setPreview] = useState<MemberCardRequest | null>(null);
   const [rejecting, setRejecting] = useState<MemberCardRequest | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
+  const [quotaUsed, setQuotaUsed] = useState(initialQuota.used);
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -33,11 +42,14 @@ export default function MemberRequests({ initial }: { initial: MemberCardRequest
 
   async function handleApprove(id: string) {
     setErrorMsg("");
+    const wasPending = items.find((p) => p.id === id)?.status === "PENDING";
     const res = await approveMemberAction(id);
     if (!res.ok) {
       setErrorMsg(res.error.message);
       return;
     }
+    // Approve idempoten: hanya pengajuan yang baru disetujui yang memakai satu nomor kuota.
+    if (wasPending) setQuotaUsed((n) => Math.min(n + 1, initialQuota.max));
     setItems((prev) => prev.map((p) => (p.id === id ? res.data : p)));
     setPreview(res.data);
   }
@@ -66,6 +78,8 @@ export default function MemberRequests({ initial }: { initial: MemberCardRequest
           <span>{errorMsg}</span>
         </div>
       )}
+
+      <QuotaIndicator quota={{ ...initialQuota, used: quotaUsed }} />
 
       <MemberRequestsFilterBar
         items={items}

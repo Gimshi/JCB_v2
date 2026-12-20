@@ -3,6 +3,7 @@
 import { CalendarDays, Pencil, Trash2 } from "lucide-react";
 import Badge from "@/components/ui/atoms/Badge";
 import EmptyState from "@/components/ui/atoms/EmptyState";
+import { categoryBadgeVariant } from "@/lib/worshipCategoryStyle";
 import type { WorshipCategory, WorshipSchedule } from "@/types";
 import { formatIndonesianDate } from "@/utils/date";
 import { WORSHIP_CATEGORIES } from "./ScheduleFormCard";
@@ -58,7 +59,7 @@ export default function SchedulesTable({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-outline-variant/30 bg-surface-container-low/60 text-[11px] font-bold uppercase tracking-wider text-secondary">
+                <tr className="border-b border-outline-variant/30 bg-surface-container-low/60 text-xs font-bold uppercase tracking-wider text-secondary">
                   <th className="py-3 px-3">Sesi &amp; Kategori</th>
                   <th className="py-3 px-3">Tanggal &amp; Jam</th>
                   <th className="py-3 px-3">Lokasi</th>
@@ -77,7 +78,7 @@ export default function SchedulesTable({
                       }`}
                     >
                       <td className="py-3.5 px-3 space-y-1">
-                        <Badge variant="sand">{item.category || "Ibadah Raya"}</Badge>
+                        <Badge variant={categoryBadgeVariant(item.category)}>{item.category || "Ibadah Raya"}</Badge>
                         <p className="font-serif text-base text-primary leading-snug">
                           {item.title || "Ibadah Mingguan"}
                         </p>

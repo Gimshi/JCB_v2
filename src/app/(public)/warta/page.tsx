@@ -10,7 +10,7 @@ export default async function WartaPage() {
       {/* Header */}
       <section className="w-full bg-primary text-on-primary py-10 md:py-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-3">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary-fixed">
+          <span className="text-xs font-semibold uppercase tracking-[0.22em] text-secondary-fixed">
             WARTA JEMAAT &amp; ARSIP PDF
           </span>
           <h1 className="font-serif text-3xl sm:text-5xl font-normal">

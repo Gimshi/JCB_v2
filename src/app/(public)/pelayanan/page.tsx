@@ -8,31 +8,31 @@ const DEPARTMENTS = [
   {
     id: "worship",
     icon: Music,
-    name: "GMS Worship & Creative Arts",
-    tagline: "Pujian, Penyembahan, & Paduan Suara",
+    name: "Pujian & Penyembahan",
+    tagline: "Musik, Vokal, & Paduan Suara",
     desc: "Melayani sebagai vokalis, musisi instrumen, dan penari yang menuntun jemaat masuk ke dalam hadirat Tuhan dengan kemahiran dan kekudusan.",
-    reqs: ["Anggota CG aktif", "Lulus audisi instrumen/vokal", "Komitmen latihan rutin"],
+    reqs: ["Anggota kelompok sel aktif", "Lulus audisi instrumen/vokal", "Komitmen latihan rutin"],
   },
   {
     id: "media",
     icon: Video,
-    name: "Multimedia, Lighting, & Broadcasting",
+    name: "Multimedia, Pencahayaan, & Siaran",
     tagline: "Teknologi & Visual Kreatif",
-    desc: "Mengoperasikan kamera siaran 4K, tata pencahayaan auditorium, sound system, visual switcher, dan grafik warta ibadah.",
-    reqs: ["Ketelitian teknis", "Siap belajar software produksi", "Bertugas saat sesi ibadah"],
+    desc: "Mengoperasikan kamera, tata cahaya, sistem suara, tampilan layar ibadah, dan grafik warta.",
+    reqs: ["Ketelitian teknis", "Siap belajar perangkat lunak produksi", "Bertugas saat sesi ibadah"],
   },
   {
     id: "usher",
     icon: Users,
-    name: "Usher, Greeter, & Hospitallity",
+    name: "Penyambut Jemaat",
     tagline: "Kehangatan Rumah Tuhan",
-    desc: "Menyambut jemaat di pintu masuk, memandu tempat duduk di ruang sanctuary, serta membantu penyerahan persembahan dengan senyuman kasih.",
+    desc: "Menyambut jemaat di pintu masuk, memandu tempat duduk di ruang ibadah, serta membantu penyerahan persembahan dengan senyuman kasih.",
     reqs: ["Ramah & komunikatif", "Rapi & berpenampilan sopan", "Hadir 45 menit sebelum ibadah"],
   },
   {
     id: "counseling",
     icon: HeartHandshake,
-    name: "Pastoral Care & Tim Menara Doa",
+    name: "Pendampingan Jemaat & Tim Doa",
     tagline: "Doa Syafaat & Konseling Pribadi",
     desc: "Melayani pendoa syafaat subuh, kunjungan rumah sakit, dan mendampingi jiwa-jiwa baru yang menyerahkan hidup kepada Kristus.",
     reqs: ["Memiliki hati penggembalaan", "Menjaga kerahasiaan konseling", "Telah dibaptis selam"],
@@ -60,7 +60,7 @@ export default function PelayananPage() {
       <section className="w-full bg-surface py-24 px-6 lg:px-12">
         <div className="max-w-7xl mx-auto space-y-14">
           <div className="text-center space-y-2">
-            <span className="text-[11px] font-semibold uppercase tracking-widest text-secondary">
+            <span className="text-xs font-semibold uppercase tracking-widest text-secondary">
               DEPARTEMEN PELAYANAN
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl text-primary font-normal">
@@ -74,14 +74,15 @@ export default function PelayananPage() {
               return (
                 <div
                   key={dept.id}
-                  className="bg-surface-container-lowest p-8 rounded-2xl border border-outline-variant/30 flex flex-col justify-between space-y-6 shadow-sm hover:shadow-md transition-shadow"
+                  id={dept.id}
+                  className="scroll-mt-24 bg-surface-container-lowest p-8 rounded-2xl border border-outline-variant/30 flex flex-col justify-between space-y-6 shadow-sm hover:shadow-md transition-shadow"
                 >
                   <div className="space-y-4">
                     <div className="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary">
                       <Icon className="w-6 h-6" />
                     </div>
                     <div>
-                      <span className="text-[11px] font-semibold uppercase tracking-widest text-secondary">
+                      <span className="text-xs font-semibold uppercase tracking-widest text-secondary">
                         {dept.tagline}
                       </span>
                       <h3 className="font-serif text-2xl text-primary mt-1">{dept.name}</h3>
@@ -105,7 +106,7 @@ export default function PelayananPage() {
 
                   <a
                     href="#form-daftar"
-                    className="text-xs font-semibold text-primary hover:text-secondary uppercase tracking-widest inline-flex items-center gap-1.5 pt-4 border-t border-outline-variant/20"
+                    className="text-xs font-semibold text-primary hover:text-secondary uppercase tracking-widest inline-flex items-center gap-1.5 min-h-[44px] pt-2 border-t border-outline-variant/20"
                   >
                     Daftar di Bidang Ini <ArrowRight className="w-4 h-4" />
                   </a>
@@ -120,7 +121,7 @@ export default function PelayananPage() {
       <section id="form-daftar" className="w-full bg-surface-container-low py-24 px-6 lg:px-12">
         <div className="max-w-2xl mx-auto bg-surface-container-lowest p-8 sm:p-12 rounded-3xl shadow-xl border border-outline-variant/30">
           <div className="text-center space-y-2 mb-8">
-            <span className="text-[11px] font-semibold uppercase tracking-widest text-secondary">
+            <span className="text-xs font-semibold uppercase tracking-widest text-secondary">
               FORMULIR PENDAFTARAN
             </span>
             <h3 className="font-serif text-3xl text-primary">

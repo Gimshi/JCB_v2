@@ -242,7 +242,7 @@ Pemetaan field dari komponen frontend lama: `address` -> `residence`, `phone` ->
 - **Respons `200`:** `{ "ok": true, "data": <MemberCardRequest> }`
 
 #### `GET /api/kartu/[token]` (Publik)
-- Mengembalikan data kartu untuk pendaftaran `APPROVED` dengan `cardToken` valid (tanpa `waNumber` maupun `id`).
+- Mengembalikan data kartu untuk pendaftaran `APPROVED` dengan `cardToken` valid. **Tanpa `waNumber`, `residence` (alamat), maupun `id`**: link kartu dibagikan lewat WhatsApp sehingga data pribadi tidak boleh ikut terbuka.
 - Token tidak ditemukan, terlalu pendek, atau pendaftaran belum `APPROVED` -> **`404 NOT_FOUND`** (`"Kartu jemaat tidak ditemukan."`).
 - **Contoh Respons `200`:**
 ```json
@@ -252,7 +252,6 @@ Pemetaan field dari komponen frontend lama: `address` -> `residence`, `phone` ->
     "cardNumber": "2026-12-01",
     "fullName": "Yohanes Budi Santoso",
     "birthDate": "1995-03-14",
-    "residence": "Jl. Raya Darmo No. 12, Surabaya",
     "approvedAt": "2026-12-15T10:05:00.000Z"
   }
 }

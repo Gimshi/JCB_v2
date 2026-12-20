@@ -78,7 +78,7 @@ export default function ScheduleFormCard({
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-secondary">
+          <span className="text-xs font-bold uppercase tracking-widest text-secondary">
             {editingItem ? "Mode Ubah Jadwal" : "Jadwal Baru"}
           </span>
           <h2 className="font-serif text-xl text-primary mt-0.5">

@@ -72,7 +72,7 @@ export default async function AdminDashboardPage() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
       <div>
-        <span className="text-[11px] font-bold uppercase tracking-widest text-secondary">MANAJEMEN GEREJA</span>
+        <span className="text-xs font-bold uppercase tracking-widest text-secondary">MANAJEMEN GEREJA</span>
         <h1 className="font-serif text-3xl font-medium text-primary">Ringkasan Dashboard</h1>
         <p className="text-xs text-secondary mt-1">Selamat datang, {session.name}. Atur setiap menu langsung dari sini.</p>
       </div>
@@ -86,7 +86,7 @@ export default async function AdminDashboardPage() {
                   <Icon className="w-4 h-4" /> {title}
                 </span>
                 {badge && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-primary text-[10px] font-bold uppercase">{badge}</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-primary text-xs font-bold uppercase">{badge}</span>
                 )}
               </div>
               <p className="font-serif text-4xl text-primary leading-none">
@@ -95,7 +95,7 @@ export default async function AdminDashboardPage() {
               <p className="text-xs text-secondary line-clamp-2">{detail}</p>
             </div>
             <div className="flex items-center gap-2">
-              <Link href={href} className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-primary text-on-primary text-[11px] font-semibold uppercase tracking-wider">
+              <Link href={href} className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-semibold uppercase tracking-wider">
                 Kelola <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               {href !== "/admin/kartu-jemaat" && href !== "/admin/pelayanan" && (

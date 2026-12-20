@@ -47,7 +47,7 @@ export default function MobileDrawer({
             <BrandLogo size={40} />
             <div>
               <p className="font-serif text-base font-medium leading-tight">JCB Permata</p>
-              <p className="text-[10px] uppercase tracking-widest text-on-primary-container">
+              <p className="text-xs uppercase tracking-widest text-on-primary-container">
                 Menu Navigasi
               </p>
             </div>
@@ -65,7 +65,7 @@ export default function MobileDrawer({
         {/* Grouped Navigation Links */}
         <div className="flex-1 overflow-y-auto px-4 py-5 space-y-6">
           <div className="space-y-1.5">
-            <p className="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-on-primary-container">
+            <p className="px-3 text-xs font-bold uppercase tracking-[0.2em] text-on-primary-container">
               Halaman Utama
             </p>
             <nav aria-label="Menu utama mobile" className="space-y-1">
@@ -92,7 +92,7 @@ export default function MobileDrawer({
           </div>
 
           <div className="space-y-2 pt-4 border-t border-white/10">
-            <p className="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-on-primary-container">
+            <p className="px-3 text-xs font-bold uppercase tracking-[0.2em] text-on-primary-container">
               Layanan &amp; Akses Cepat
             </p>
             <Link

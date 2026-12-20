@@ -49,7 +49,7 @@ export default function Modal({
         <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-outline-variant/30 shrink-0">
           <div className="min-w-0">
             {eyebrow && (
-              <span className="text-[10px] font-bold uppercase tracking-widest text-secondary block">
+              <span className="text-xs font-bold uppercase tracking-widest text-secondary block">
                 {eyebrow}
               </span>
             )}
@@ -61,9 +61,10 @@ export default function Modal({
             type="button"
             onClick={onClose}
             aria-label="Tutup jendela"
-            className="p-2 min-w-[40px] min-h-[40px] rounded-xl hover:bg-surface-container text-secondary flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary shrink-0"
+            className="px-3 min-h-[44px] rounded-xl border border-outline-variant/50 hover:bg-surface-container text-secondary text-xs font-semibold flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" aria-hidden="true" />
+            <span>Tutup</span>
           </button>
         </div>
         <div className="p-6 overflow-y-auto">{children}</div>

@@ -20,7 +20,7 @@ function SidebarBrand() {
         <h2 className="font-serif text-lg font-medium text-on-primary leading-tight">
           JCB Portal
         </h2>
-        <span className="text-[10px] tracking-widest text-on-primary-container uppercase font-semibold block">
+        <span className="text-xs tracking-widest text-on-primary-container uppercase font-semibold block">
           Internal Admin
         </span>
       </div>

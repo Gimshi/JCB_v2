@@ -42,7 +42,7 @@ export function Navbar() {
               <span className="font-serif text-lg sm:text-xl tracking-wide text-on-primary font-medium leading-tight">
                 JCB PERMATA
               </span>
-              <span className="text-[10px] tracking-[0.18em] text-on-primary-container uppercase font-semibold">
+              <span className="text-xs tracking-[0.18em] text-on-primary-container uppercase font-semibold">
                 Gereja Kasih Anugerah
               </span>
             </div>

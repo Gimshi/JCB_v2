@@ -113,7 +113,7 @@ export default function BulletinUploadForm({
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-secondary">
+          <span className="text-xs font-bold uppercase tracking-widest text-secondary">
             {editingItem ? "Mode Ubah Warta" : "Unggah Edisi Baru"}
           </span>
           <h2 className="font-serif text-xl text-primary mt-0.5">
@@ -204,7 +204,7 @@ export default function BulletinUploadForm({
             <div className="space-y-1.5">
               <CheckCircle2 className="w-6 h-6 text-emerald-700 mx-auto" />
               <p className="text-xs font-semibold text-primary break-all">{selectedFile.name}</p>
-              <p className="text-[11px] text-secondary">
+              <p className="text-xs text-secondary">
                 {formatFileSize(Math.max(1, Math.round(selectedFile.size / 1024)))} • Klik untuk
                 mengganti berkas
               </p>
@@ -215,13 +215,13 @@ export default function BulletinUploadForm({
               <p className="text-xs font-semibold text-primary">
                 Klik untuk memilih berkas PDF warta
               </p>
-              <p className="text-[11px] text-secondary">Format: PDF (.pdf) • Maksimum: 10 MB</p>
+              <p className="text-xs text-secondary">Format: PDF (.pdf) • Maksimum: 10 MB</p>
             </div>
           )}
         </label>
 
         {editingItem && !selectedFile && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container text-[11px] text-secondary">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container text-xs text-secondary">
             <FileText className="w-3.5 h-3.5 text-primary shrink-0" />
             <span className="truncate">
               Berkas saat ini: {editingItem.fileName} ({formatFileSize(editingItem.fileSizeKb)})

@@ -8,7 +8,13 @@ export interface MemberCardData {
   cardNumber?: string;
 }
 
-export default function MemberCardTemplate({ data }: { data: MemberCardData }) {
+interface MemberCardTemplateProps {
+  data: MemberCardData;
+  /** Set `false` untuk tampilan publik: baris tempat tinggal tidak dirender sama sekali. */
+  showAddress?: boolean;
+}
+
+export default function MemberCardTemplate({ data, showAddress = true }: MemberCardTemplateProps) {
   const birthInfo = data.birthDate ? formatShortDate(data.birthDate) : "Tanggal Lahir";
   const addressInfo = data.address?.trim() || "Tempat Tinggal";
 
@@ -49,9 +55,11 @@ export default function MemberCardTemplate({ data }: { data: MemberCardData }) {
         <p className="text-[11px] text-on-primary-container truncate">
           Lahir: {birthInfo}
         </p>
-        <p className="text-[11px] text-on-primary-container truncate">
-          {addressInfo}
-        </p>
+        {showAddress && (
+          <p className="text-[11px] text-on-primary-container truncate">
+            {addressInfo}
+          </p>
+        )}
       </div>
 
       {/* Bottom Row: Card Number & Status */}

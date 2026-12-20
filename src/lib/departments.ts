@@ -1,10 +1,10 @@
 /** Sumber tunggal daftar departemen pelayanan (form publik, validasi, tampilan admin). */
 export const DEPARTMENT_OPTIONS = [
-  { value: "worship", label: "GMS Worship (Praise & Worship / Musik)" },
-  { value: "media", label: "Multimedia, Lighting, & Broadcasting" },
-  { value: "usher", label: "Usher, Greeter, & Hospitallity" },
-  { value: "counseling", label: "Pastoral Care & Tim Menara Doa" },
-  { value: "kids", label: "EagleKidz Children Ministry" },
+  { value: "worship", label: "Pujian & Penyembahan (Tim Musik)" },
+  { value: "media", label: "Multimedia, Pencahayaan, & Siaran" },
+  { value: "usher", label: "Penyambut Jemaat" },
+  { value: "counseling", label: "Pendampingan Jemaat & Tim Doa" },
+  { value: "kids", label: "Pelayanan Anak (Sekolah Minggu)" },
 ] as const;
 
 export type DepartmentKey = (typeof DEPARTMENT_OPTIONS)[number]["value"];

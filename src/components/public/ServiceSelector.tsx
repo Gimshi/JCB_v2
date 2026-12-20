@@ -27,7 +27,7 @@ export function ServiceSelector({ schedules }: { schedules: WorshipSchedule[] })
   const selected = options.find((o) => o.id === scheduleId) ?? options[0];
   const selectClass =
     "w-full appearance-none bg-transparent text-sm font-medium text-primary focus:outline-none cursor-pointer pr-6";
-  const labelClass = "block text-[11px] font-semibold uppercase tracking-widest text-secondary mb-1";
+  const labelClass = "block text-xs font-semibold uppercase tracking-widest text-secondary mb-1";
 
   return (
     <div className="relative z-30 max-w-6xl mx-auto px-6 -mb-12" id="reservasi">

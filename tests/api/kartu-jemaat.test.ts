@@ -5,6 +5,7 @@ import { POST as register } from "@/app/api/kartu-jemaat/route";
 import { GET as adminList } from "@/app/api/admin/kartu-jemaat/route";
 import { PATCH as decide } from "@/app/api/admin/kartu-jemaat/[id]/route";
 import { GET as publicCard } from "@/app/api/kartu/[token]/route";
+import { getMonthlyCardQuota } from "@/services/memberService";
 import { prisma, resetDatabase } from "../helpers/db";
 import { adminHeaders, getRequest, jsonRequest, params, readBody, uniqueIp } from "../helpers/http";
 
@@ -103,6 +104,15 @@ describe("Kartu jemaat (API)", () => {
       assert.equal(await prisma.memberRegistration.count(), 0);
     });
 
+    test("birthDate tidak dikirim: pesan error berbahasa Indonesia", async () => {
+      const { birthDate: _omit, ...withoutBirthDate } = person();
+      void _omit;
+      const res = await post(withoutBirthDate);
+      assert.equal(res.status, 400);
+      const b = await readBody(res);
+      assert.deepEqual(b.error?.fieldErrors?.birthDate, ["Tanggal lahir wajib diisi."]);
+    });
+
     test("body bukan JSON: 400 INVALID_JSON", async () => {
       const res = await register(
         new Request("http://localhost:3000/api/kartu-jemaat", {
@@ -180,6 +190,20 @@ describe("Kartu jemaat (API)", () => {
       assert.equal(second.cardToken, first.cardToken);
       const seq = await prisma.cardSequence.findUniqueOrThrow({ where: { period: wibPeriod() } });
       assert.equal(seq.lastNumber, 1);
+    });
+
+    test("indikator kuota bulanan: bertambah per approve baru, tidak bertambah saat approve diulang", async () => {
+      const before = await getMonthlyCardQuota();
+      assert.equal(before.used, 0);
+      assert.equal(before.max, 99);
+      assert.equal(before.period, wibPeriod());
+      assert.match(before.label, /\d{4}$/); // "<Bulan> <tahun>"
+
+      const { id } = await registerOne();
+      await decideReq(id, { action: "approve" });
+      await decideReq(id, { action: "approve" });
+      const after = await getMonthlyCardQuota();
+      assert.equal(after.used, 1);
     });
 
     test("tolak: menyimpan alasan penolakan dan tidak membuat nomor/token kartu", async () => {
@@ -269,9 +293,10 @@ describe("Kartu jemaat (API)", () => {
       const res = await card(a.cardToken);
       assert.equal(res.status, 200);
       const { data } = await readBody(res);
-      assert.deepEqual(Object.keys(data).sort(), ["approvedAt", "birthDate", "cardNumber", "fullName", "residence"]);
+      assert.deepEqual(Object.keys(data).sort(), ["approvedAt", "birthDate", "cardNumber", "fullName"]);
       const raw = JSON.stringify(data);
       assert.ok(!raw.includes("6281234567890"), "nomor WA bocor");
+      assert.ok(!raw.includes(person().residence), "alamat jemaat bocor");
       assert.ok(!raw.includes(a.id), "id internal bocor");
     });
 

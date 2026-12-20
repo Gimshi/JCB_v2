@@ -41,7 +41,7 @@ export default function BulletinHistoryTable({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-outline-variant/30 bg-surface-container-low/60 text-[11px] font-bold uppercase tracking-wider text-secondary">
+            <tr className="border-b border-outline-variant/30 bg-surface-container-low/60 text-xs font-bold uppercase tracking-wider text-secondary">
               <th className="py-3.5 px-5">Judul Warta</th>
               <th className="py-3.5 px-4">Tanggal Terbit</th>
               <th className="py-3.5 px-4">Berkas PDF</th>
@@ -74,7 +74,7 @@ export default function BulletinHistoryTable({
                         <p className="font-medium text-on-surface max-w-[160px] truncate">
                           {b.fileName}
                         </p>
-                        <p className="text-[11px] text-secondary">{formatFileSize(b.fileSizeKb)}</p>
+                        <p className="text-xs text-secondary">{formatFileSize(b.fileSizeKb)}</p>
                       </div>
                     </div>
                   </td>

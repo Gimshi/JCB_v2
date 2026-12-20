@@ -149,7 +149,7 @@ export default function Devotionals({ initial }: { initial: Devotional[] }) {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                    className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase ${
                       i.status === "PUBLISHED" ? "bg-green-100 text-green-800" : "bg-secondary-fixed text-primary"
                     }`}
                   >

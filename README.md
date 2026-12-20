@@ -136,7 +136,7 @@ bunx prisma migrate deploy
 bun run db:seed
 ```
 
-Seeder membuat akun admin awal, 4 jadwal ibadah, 2 warta PDF (file fisik di `./storage/warta/`), dan 4 data pendaftaran kartu jemaat:
+Seeder membuat akun admin awal, 5 jadwal ibadah (tanggalnya dihitung dari hari ini, jadi selalu mendatang), 2 warta PDF (file fisik di `./storage/warta/`), dan 4 data pendaftaran kartu jemaat:
 - **Email:** `admin@jcbpermata.org` (ubah lewat `SEED_ADMIN_EMAIL`)
 - **Password:** `AdminJcb123!` (ubah lewat `SEED_ADMIN_PASSWORD`)
 

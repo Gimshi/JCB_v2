@@ -1,5 +1,6 @@
 import { Calendar, Clock, MapPin, Mic } from "lucide-react";
 import Badge from "@/components/ui/atoms/Badge";
+import { categoryBadgeVariant } from "@/lib/worshipCategoryStyle";
 import type { WorshipSchedule } from "@/types";
 import { formatIndonesianDate } from "@/utils/date";
 
@@ -8,7 +9,7 @@ export default function ScheduleCard({ schedule }: { schedule: WorshipSchedule }
     <article className="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-6 flex flex-col justify-between gap-5 hover:border-secondary/50 transition-colors">
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <Badge variant="sand">{schedule.category || "Ibadah Raya"}</Badge>
+          <Badge variant={categoryBadgeVariant(schedule.category)}>{schedule.category || "Ibadah Raya"}</Badge>
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
             <Clock className="w-3.5 h-3.5 text-secondary" />
             {schedule.time} WIB

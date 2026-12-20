@@ -65,7 +65,7 @@ export default function ServiceApplications({ initial }: { initial: ServiceAppli
             type="button"
             onClick={() => setFilter(f)}
             aria-pressed={filter === f}
-            className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wider border ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider border ${
               filter === f ? "bg-primary text-on-primary border-primary" : "border-outline-variant/50 text-secondary hover:bg-surface-container"
             }`}
           >
@@ -80,7 +80,7 @@ export default function ServiceApplications({ initial }: { initial: ServiceAppli
           <div key={i.id} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${STATUS_STYLE[i.status]}`}>
+                <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase ${STATUS_STYLE[i.status]}`}>
                   {STATUS_LABEL[i.status]}
                 </span>
                 <span className="text-xs text-secondary">{formatShortDate(i.submittedAt)}</span>

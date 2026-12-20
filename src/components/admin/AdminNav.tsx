@@ -28,7 +28,7 @@ export default function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
     <nav aria-label="Menu admin" className="space-y-6">
       {MENU_GROUPS.map((group) => (
         <div key={group.title} className="space-y-1.5">
-          <p className="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-on-primary-container">
+          <p className="px-3 text-xs font-bold uppercase tracking-[0.18em] text-on-primary-container">
             {group.title}
           </p>
           <div className="space-y-1">

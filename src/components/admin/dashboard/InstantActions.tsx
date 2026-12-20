@@ -57,13 +57,13 @@ function Row({
     <li className="px-5 py-3 flex items-center justify-between gap-3">
       <div className="min-w-0">
         <p className="text-sm font-medium text-on-surface truncate">{title}</p>
-        <p className="text-[11px] text-secondary truncate">{meta}</p>
+        <p className="text-xs text-secondary truncate">{meta}</p>
       </div>
       <button
         type="button"
         disabled={busy}
         onClick={onClick}
-        className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-on-primary text-[11px] font-semibold uppercase tracking-wider disabled:opacity-50"
+        className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold uppercase tracking-wider disabled:opacity-50"
       >
         <Check className="w-3.5 h-3.5" /> {label}
       </button>

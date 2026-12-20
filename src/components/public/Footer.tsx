@@ -2,6 +2,10 @@ import Link from "next/link";
 import BrandLogo from "@/components/shared/BrandLogo";
 import { Phone, Mail, ArrowUpRight, ArrowRight, MapPin, Clock, Navigation } from "lucide-react";
 import { FaInstagram, FaFacebook } from "react-icons/fa";
+import { CHURCH, WEEKLY_SERVICES } from "@/lib/churchInfo";
+
+const SUNDAY_SERVICES = WEEKLY_SERVICES.filter((s) => s.category === "Ibadah Raya");
+const youthService = WEEKLY_SERVICES.find((s) => s.category === "Youth & Pemuda");
 
 export function Footer() {
   return (
@@ -10,7 +14,7 @@ export function Footer() {
       <section id="temui-kami" className="scroll-mt-24 pt-16 md:pt-20 pb-14 border-b border-outline-variant/20">
         <div id="lokasi" className="max-w-7xl mx-auto px-6 lg:px-12 scroll-mt-24">
           <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-12">
-            <span className="text-[11px] tracking-[0.25em] uppercase text-secondary font-bold mb-2">
+            <span className="text-xs tracking-[0.25em] uppercase text-secondary font-bold mb-2">
               LOKASI &amp; KEHADIRAN
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-primary tracking-tight">
@@ -28,7 +32,7 @@ export function Footer() {
             <div className="lg:col-span-5 bg-surface-container-lowest rounded-2xl p-6 sm:p-8 border border-outline-variant/30 shadow-sm flex flex-col justify-between">
               <div className="space-y-6">
                 <div>
-                  <span className="text-[10px] tracking-widest uppercase px-3 py-1 rounded-full bg-secondary-container text-secondary font-semibold">
+                  <span className="text-xs tracking-widest uppercase px-3 py-1 rounded-full bg-secondary-container text-secondary font-semibold">
                     KAMPUS UTAMA
                   </span>
                   <h3 className="font-serif text-2xl text-primary mt-3 font-semibold">
@@ -46,7 +50,7 @@ export function Footer() {
                         Alamat Ibadah
                       </h4>
                       <p className="text-sm text-on-surface leading-relaxed mt-0.5">
-                        Kawasan Ruko Permata, Jl. Raya Bekasi, Cakung / Bekasi
+                        {CHURCH.address}
                       </p>
                     </div>
                   </div>
@@ -60,11 +64,13 @@ export function Footer() {
                         Jadwal Ibadah Minggu
                       </h4>
                       <p className="text-sm text-on-surface leading-relaxed mt-0.5">
-                        Sesi 1: 07.30 WIB &bull; Sesi 2: 10.00 WIB
+                        {SUNDAY_SERVICES.map((s, i) => `Sesi ${i + 1}: ${s.time} WIB`).join(" • ")}
                       </p>
-                      <p className="text-xs text-on-surface-variant mt-0.5">
-                        Youth / Remaja: Sabtu 17.00 WIB
-                      </p>
+                      {youthService && (
+                        <p className="text-xs text-on-surface-variant mt-0.5">
+                          Youth / Remaja: {youthService.day} {youthService.time} WIB
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -95,7 +101,7 @@ export function Footer() {
                   <ArrowUpRight className="w-4 h-4" />
                 </a>
                 <Link
-                  href="/pelayanan#konseling"
+                  href="/pelayanan#counseling"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-surface-container text-primary text-xs font-semibold uppercase tracking-wider hover:bg-surface-container-high transition-colors border border-outline-variant/30 text-center"
                 >
                   Hubungi Kami
@@ -142,15 +148,13 @@ export function Footer() {
             <p className="text-sm text-on-surface-variant leading-relaxed">
               Gereja Kasih Anugerah JCB Permata
               <br />
-              Kawasan Ruko Permata, Jl. Raya Bekasi
-              <br />
-              DKI Jakarta / Bekasi
+              {CHURCH.address}
             </p>
             <a
               href="https://maps.google.com/?q=Gereja+Kasih+Anugerah+JCB+Permata"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[12px] font-semibold text-primary hover:text-secondary uppercase tracking-widest inline-flex items-center gap-1.5 pt-2 transition-colors"
+              className="text-xs font-semibold text-primary hover:text-secondary uppercase tracking-widest inline-flex items-center gap-1.5 min-h-[44px] transition-colors"
             >
               Buka Petunjuk Arah <ArrowUpRight className="w-4 h-4" />
             </a>
@@ -160,22 +164,20 @@ export function Footer() {
           <div className="flex flex-col space-y-3">
             <h4 className="font-serif text-xl text-primary">Jadwal Ibadah</h4>
             <ul className="text-sm text-on-surface-variant space-y-2.5">
-              <li className="flex justify-between items-baseline border-b border-outline-variant/10 pb-1">
-                <span className="font-medium text-on-surface">Ibadah Raya I</span>
-                <span>07.30 WIB</span>
-              </li>
-              <li className="flex justify-between items-baseline border-b border-outline-variant/10 pb-1">
-                <span className="font-medium text-on-surface">Ibadah Raya II</span>
-                <span>10.00 WIB</span>
-              </li>
-              <li className="flex justify-between items-baseline border-b border-outline-variant/10 pb-1">
-                <span className="font-medium text-on-surface">Youth &amp; Remaja</span>
-                <span>Sabtu 17.00 WIB</span>
-              </li>
-              <li className="flex justify-between items-baseline">
-                <span className="font-medium text-on-surface">Doa &amp; Puasa</span>
-                <span>Rabu 19.00 WIB</span>
-              </li>
+              {WEEKLY_SERVICES.map((s, i) => (
+                <li
+                  key={s.label}
+                  className={`flex justify-between items-baseline ${
+                    i < WEEKLY_SERVICES.length - 1 ? "border-b border-outline-variant/10 pb-1" : ""
+                  }`}
+                >
+                  <span className="font-medium text-on-surface">{s.label}</span>
+                  <span>
+                    {s.day === "Minggu" ? "" : `${s.day} `}
+                    {s.time} WIB
+                  </span>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -194,8 +196,8 @@ export function Footer() {
               </p>
             </div>
             <Link
-              href="/pelayanan#konseling"
-              className="text-[12px] font-semibold text-primary hover:text-secondary uppercase tracking-widest inline-flex items-center gap-1.5 pt-2 transition-colors"
+              href="/pelayanan#counseling"
+              className="text-xs font-semibold text-primary hover:text-secondary uppercase tracking-widest inline-flex items-center gap-1.5 min-h-[44px] transition-colors"
             >
               Permohonan Doa <ArrowRight className="w-4 h-4" />
             </Link>
@@ -204,7 +206,7 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="mt-16 pt-8 border-t border-outline-variant/20 flex flex-col md:flex-row items-center justify-between gap-6">
-          <p className="text-[11px] tracking-wider text-on-surface-variant uppercase">
+          <p className="text-xs tracking-wider text-on-surface-variant uppercase">
             &copy; {new Date().getFullYear()} Gereja Kasih Anugerah JCB Permata. Hak cipta dilindungi undang-undang.
           </p>
           <div className="flex items-center gap-3 text-on-surface-variant">

@@ -6,18 +6,33 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { AlertCircle, CheckCircle2, Phone } from "lucide-react";
 import MemberCardTemplate from "@/components/shared/MemberCardTemplate";
+import { normalizeWa } from "@/lib/phone";
 
+const wibDate = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Jakarta",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+// Aturan WA sama persis dengan server (normalizeWa): spasi, tanda hubung, dan tanda kurung
+// diabaikan, sehingga nomor yang ditempel dari kontak HP tidak ditolak keliru.
 const schema = z.object({
   fullName: z.string().trim().min(3, "Nama lengkap minimal 3 karakter."),
-  birthDate: z.string().min(1, "Tanggal lahir wajib diisi."),
+  birthDate: z
+    .string()
+    .min(1, "Tanggal lahir wajib diisi.")
+    .refine((v) => v <= wibDate.format(new Date()), "Tanggal lahir tidak boleh di masa depan."),
   address: z.string().trim().min(3, "Tempat tinggal minimal 3 karakter."),
   phone: z
     .string()
     .trim()
-    .regex(
-      /^(08|628|\+628)\d{7,12}$/,
-      "Gunakan format nomor WhatsApp aktif (contoh: 081234567890 atau 6281234567890)."
+    .refine(
+      (v) => normalizeWa(v) !== null,
+      "Nomor WhatsApp tidak valid. Awali dengan 08 atau +62, contoh: 0812-3456-7890."
     ),
+  /** Honeypot anti-spam: input tersembunyi, harus tetap kosong. */
+  website: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -42,6 +57,7 @@ export default function MemberRegistrationForm() {
       birthDate: "",
       address: "",
       phone: "",
+      website: "",
     },
   });
 
@@ -59,6 +75,7 @@ export default function MemberRegistrationForm() {
           birthDate: values.birthDate,
           residence: values.address,
           waNumber: values.phone,
+          website: values.website ?? "",
         }),
       });
       const json = (await res.json()) as {
@@ -88,7 +105,7 @@ export default function MemberRegistrationForm() {
       {/* Left: Guidance + Live Mobile-Friendly Card Preview */}
       <div className="lg:col-span-5 space-y-6">
         <div className="space-y-3">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">
+          <span className="text-xs font-semibold uppercase tracking-[0.22em] text-secondary">
             KEANGGOTAAN JEMAAT
           </span>
           <h1 className="font-serif text-3xl sm:text-5xl text-primary leading-tight">
@@ -102,7 +119,7 @@ export default function MemberRegistrationForm() {
         </div>
 
         <div className="space-y-2.5 pt-2">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-secondary">
+          <p className="text-xs font-bold uppercase tracking-widest text-secondary">
             Pratinjau Desain Kartu
           </p>
           <MemberCardTemplate
@@ -113,7 +130,7 @@ export default function MemberRegistrationForm() {
               cardNumber: submittedData ? submittedData.reqCode : "2026-12-XX",
             }}
           />
-          <p className="text-[11px] text-secondary text-center">
+          <p className="text-xs text-secondary text-center">
             Ukuran kartu proporsional (rasio ID standar) dan nyaman dibuka di layar HP.
           </p>
         </div>
@@ -147,7 +164,7 @@ export default function MemberRegistrationForm() {
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
             <div className="border-b border-outline-variant/30 pb-3 flex items-center justify-between">
               <h2 className="font-serif text-xl text-primary">Formulir Data Jemaat</h2>
-              <span className="text-[11px] text-secondary">
+              <span className="text-xs text-secondary">
                 <span className="text-red-700 font-bold">*</span> Wajib diisi
               </span>
             </div>
@@ -213,19 +230,27 @@ export default function MemberRegistrationForm() {
                 <input
                   type="tel"
                   inputMode="numeric"
-                  placeholder="Contoh: 081234567890 atau 6281234567890"
+                  placeholder="Contoh: 0812-3456-7890"
                   {...register("phone")}
                   className={`${inputClass} pl-10`}
                 />
               </div>
-              <span className="text-[11px] font-normal text-secondary block">
-                Format: awali dengan 08 atau 628 tanpa spasi/tanda hubung. Digunakan untuk pengiriman
-                kartu jemaat.
+              <span className="text-xs font-normal text-secondary block">
+                Boleh memakai spasi atau tanda hubung, awali dengan 08 atau +62. Digunakan untuk
+                pengiriman kartu jemaat.
               </span>
               {errors.phone && (
                 <span className="text-red-700 font-normal block">{errors.phone.message}</span>
               )}
             </label>
+
+            {/* Honeypot: disembunyikan dari pengguna dan pembaca layar, bot biasanya mengisinya */}
+            <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+              <label>
+                Website
+                <input type="text" tabIndex={-1} autoComplete="off" {...register("website")} />
+              </label>
+            </div>
 
             <button
               type="submit"

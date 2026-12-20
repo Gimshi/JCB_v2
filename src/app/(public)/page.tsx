@@ -2,8 +2,15 @@ import Link from "next/link";
 import { ServiceSelector } from "@/components/public/ServiceSelector";
 import ScheduleCategorySection from "@/components/public/jadwal/ScheduleCategorySection";
 import { listSchedules } from "@/services/worshipService";
+import { CHURCH, WEEKLY_SERVICES } from "@/lib/churchInfo";
 import type { WorshipCategory, WorshipSchedule } from "@/types";
-import { Church, ArrowUpRight, ArrowRight, Star } from "lucide-react";
+import { Church, ArrowUpRight, ArrowRight } from "lucide-react";
+
+const SUNDAY_TIMES = WEEKLY_SERVICES.filter((s) => s.category === "Ibadah Raya")
+  .map((s) => s.time)
+  .join(" & ");
+const youthService = WEEKLY_SERVICES.find((s) => s.category === "Youth & Pemuda");
+const prayerService = WEEKLY_SERVICES.find((s) => s.category === "Doa & Puasa");
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +31,8 @@ export default async function HomePage() {
             {/* Left: Editorial Content Panel */}
             <div className="lg:col-span-6 flex flex-col justify-center space-y-8 pr-0 lg:pr-6">
               <div className="space-y-4">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-secondary-fixed">
-                  Gereja Mawar Sharon • Apostolic &amp; Prophetic Generation
+                <span className="text-xs font-semibold uppercase tracking-[0.25em] text-secondary-fixed">
+                  Gereja Kasih Anugerah • JCB Permata
                 </span>
                 <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-on-primary font-normal tracking-tight leading-[1.08]">
                   Gereja yang Hidup, Menjangkau Generasi.
@@ -48,27 +55,39 @@ export default async function HomePage() {
                   Jadwal Ibadah Minggu
                 </Link>
               </div>
-              <div className="pt-8 flex items-center gap-8 text-on-primary-container">
+              <div className="pt-8 flex flex-wrap items-center gap-x-8 gap-y-4 text-on-primary-container">
                 <div className="flex flex-col">
-                  <span className="font-serif text-3xl text-on-primary">100+</span>
-                  <span className="text-[11px] font-semibold uppercase tracking-widest text-on-primary-container mt-1">
-                    Gereja Lokal
+                  <span className="font-serif text-2xl sm:text-3xl text-on-primary">{SUNDAY_TIMES}</span>
+                  <span className="text-xs font-semibold uppercase tracking-widest text-on-primary-container mt-1">
+                    Ibadah Raya Minggu (WIB)
                   </span>
                 </div>
-                <div className="w-px h-10 bg-surface-container-highest/20"></div>
-                <div className="flex flex-col">
-                  <span className="font-serif text-3xl text-on-primary">1 Juta</span>
-                  <span className="text-[11px] font-semibold uppercase tracking-widest text-on-primary-container mt-1">
-                    Murid Kristus
-                  </span>
-                </div>
-                <div className="w-px h-10 bg-surface-container-highest/20"></div>
-                <div className="flex flex-col">
-                  <span className="font-serif text-3xl text-on-primary">Global</span>
-                  <span className="text-[11px] font-semibold uppercase tracking-widest text-on-primary-container mt-1">
-                    Pelayanan Misi
-                  </span>
-                </div>
+                {youthService && (
+                  <>
+                    <div className="hidden sm:block w-px h-10 bg-surface-container-highest/20"></div>
+                    <div className="flex flex-col">
+                      <span className="font-serif text-2xl sm:text-3xl text-on-primary">
+                        {youthService.day} {youthService.time}
+                      </span>
+                      <span className="text-xs font-semibold uppercase tracking-widest text-on-primary-container mt-1">
+                        Youth &amp; Remaja (WIB)
+                      </span>
+                    </div>
+                  </>
+                )}
+                {prayerService && (
+                  <>
+                    <div className="hidden sm:block w-px h-10 bg-surface-container-highest/20"></div>
+                    <div className="flex flex-col">
+                      <span className="font-serif text-2xl sm:text-3xl text-on-primary">
+                        {prayerService.day} {prayerService.time}
+                      </span>
+                      <span className="text-xs font-semibold uppercase tracking-widest text-on-primary-container mt-1">
+                        Doa &amp; Puasa (WIB)
+                      </span>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
 
@@ -77,16 +96,17 @@ export default async function HomePage() {
               <div className="relative w-full aspect-[4/5] overflow-hidden rounded-2xl shadow-2xl bg-surface-container-highest/10">
                 <img
                   className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
-                  alt="Modern sanctuary architectural interior in warm bronze and alabaster tones"
+                  alt="Ruang ibadah gereja"
                   src="https://lh3.googleusercontent.com/aida-public/AB6AXuCb6OO3z7OIbnFLKj55EbOUYcCr5kU8H1lxMT4Fwto0YHIvlkv69XS0JHQ91JERCV18GARm8YI7eSHUd7ncXwUyoZa05-P6OFsloS8421kL3u4vmRGcNHrHVeYfKT_6jkng51rvP2lQ66MKAApr4xPepdpU7R0TPp3yicWCkPqG_GvoizdbW4rVEgsdKNsUF6BSJF1OiYV9pOfLobb5u7fS2IN1gI3_4BL_0wl5zy_2SP-Zz9niQgI"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-primary/70 via-transparent to-transparent"></div>
                 <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between text-on-primary">
                   <div>
-                    <p className="text-[11px] font-semibold tracking-widest uppercase text-secondary-fixed">
+                    <p className="text-xs font-semibold tracking-widest uppercase text-secondary-fixed">
                       Ruang Ibadah Utama
                     </p>
-                    <p className="font-serif text-xl sm:text-2xl">Grand Lotus Sanctuary, Pakuwon Mall</p>
+                    <p className="font-serif text-xl sm:text-2xl">{CHURCH.name}</p>
+                    <p className="text-xs text-on-primary-container mt-0.5">{CHURCH.address}</p>
                   </div>
                   <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center">
                     <Church className="w-5 h-5 text-secondary-fixed" />
@@ -106,27 +126,27 @@ export default async function HomePage() {
       {/* ========================================== */}
       <section className="w-full bg-surface pt-28 pb-20 px-6 lg:px-12">
         <div className="max-w-4xl mx-auto text-center space-y-6">
-          <span className="text-[11px] font-semibold tracking-[0.2em] uppercase text-secondary">
-            Tentang Gereja Mawar Sharon
+          <span className="text-xs font-semibold tracking-[0.2em] uppercase text-secondary">
+            Tentang Gereja Kasih Anugerah JCB Permata
           </span>
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-primary font-normal tracking-tight">
             Sebuah Rumah Rohani, Dibangun dalam Kuasa Hadirat-Nya
           </h2>
           <p className="text-lg text-secondary font-light leading-relaxed max-w-2xl mx-auto">
-            Menyatukan kehangatan keluarga rohani dengan kegerakan apostolik kontemporer. GMS terpanggil untuk mewujudkan visi Ilahi: mendirikan 1.000 gereja lokal yang mandiri dan memuridkan 1 juta jiwa berkarakter Kristus di seluruh penjuru Indonesia dan bangsa-bangsa.
+            Kami adalah keluarga rohani di Cakung / Bekasi yang rindu bertumbuh bersama dalam firman Tuhan, doa, dan saling melayani. Dari anak-anak hingga lansia, setiap orang diterima dan dikasihi di sini.
           </p>
           <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
             <Link
               href="/gereja"
               className="inline-flex items-center justify-center px-7 py-3 rounded-full bg-surface-container-high text-primary text-xs font-semibold uppercase tracking-widest transition-colors hover:bg-surface-container-highest"
             >
-              Eksplorasi Sejarah Kami
+              Kenali Gereja Kami
             </Link>
             <Link
-              href="/gereja#buku"
+              href="/warta"
               className="inline-flex items-center justify-center px-7 py-3 rounded-full bg-primary text-on-primary text-xs font-semibold uppercase tracking-widest transition-transform hover:-translate-y-0.5"
             >
-              Buku Kenangan 40 Tahun
+              Warta Jemaat
             </Link>
           </div>
         </div>
@@ -135,13 +155,13 @@ export default async function HomePage() {
         <div className="max-w-6xl mx-auto mt-16 overflow-hidden rounded-2xl shadow-lg relative aspect-[21/9]">
           <img
             className="w-full h-full object-cover"
-            alt="Wide serene architectural panorama of contemporary chapel campus courtyard"
+            alt="Halaman gereja yang tenang"
             src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZJoLu5lp9SrPneRCNej724IqEehkHmxH4tLFh0jpVMXX3grbuUMRBkrnZDbsq3JgKSk-4Re-YaHqotraSjprxl6BmODt3y-NK3y0kycp85bqRs0UECxLghKaXHpFrA8on4__SvxFsv7NszcTRrZ5uruYOQvwNs1dUPBfNIWc1qhVzuatCOqHUm0VhNgLC2mLpewbfkg_UBLbMRgtA-b4AMSh87Q95tMnZ-h5gV5i1aeEN1qMvETw"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-primary/50 via-transparent to-transparent"></div>
           <div className="absolute bottom-6 left-8 text-on-primary">
-            <span className="text-[11px] font-semibold uppercase tracking-widest text-secondary-fixed">
-              Pusat Misi &amp; Doa
+            <span className="text-xs font-semibold uppercase tracking-widest text-secondary-fixed">
+              Rumah Doa &amp; Persekutuan
             </span>
             <p className="font-serif text-xl sm:text-2xl">
               Kenyamanan Perjumpaan Pribadi dengan Sang Pencipta
@@ -161,7 +181,7 @@ export default async function HomePage() {
       <section className="w-full bg-surface-container-low py-24 px-6 lg:px-12">
         <div className="max-w-7xl mx-auto space-y-12">
           <div className="text-center space-y-2">
-            <span className="text-[11px] font-semibold uppercase tracking-widest text-secondary">
+            <span className="text-xs font-semibold uppercase tracking-widest text-secondary">
               LANGKAH PERTUMBUHAN
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl text-primary font-normal">
@@ -187,17 +207,17 @@ export default async function HomePage() {
                   Ibadah &amp; Komunitas <span className="text-sm">→</span>
                 </h3>
                 <p className="text-xs text-secondary mt-1">
-                  Kebaktian umum Minggu, AOG Youth, dan EagleKidz berkesinambungan.
+                  Ibadah Raya Minggu, Youth &amp; Pemuda, serta Sekolah Minggu Anak.
                 </p>
               </div>
             </Link>
 
-            {/* Card 2: Connect Group (CG) */}
-            <Link href="/pelayanan#cg" className="group flex flex-col space-y-4">
+            {/* Card 2: Kelompok Sel */}
+            <Link href="/pelayanan" className="group flex flex-col space-y-4">
               <div className="relative w-full aspect-[4/5] rounded-2xl overflow-hidden shadow-sm transition-transform duration-500 group-hover:-translate-y-1 group-hover:shadow-md">
                 <img
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  alt="Connect Group"
+                  alt="Kelompok sel"
                   src="https://lh3.googleusercontent.com/aida-public/AB6AXuAit8jTh-vJQFqJkTqvABkh74ZHK7vuNZXBuf1Whm1LJ9qv-fXZJi8q5xa4wYTDzTnybhGaoeWNrvlhv154-IGX7R6Ti-w4jJKnCb6422EQdHRg-baYzYi0I-Bow8U3FpNnw7TzA2DPY1bI4owH1T9IcZ4vscCfEe2PZLDAawc7rK_oowokXlP4FTpgPbU7h6yZl-Y8G0fhsZ7S6D8PBu5_h7y4lOSKO6WB0YbsI9w2b4BDkjkIHGc"
                 />
                 <div className="absolute top-4 right-4 w-9 h-9 rounded-full bg-surface/90 backdrop-blur-sm flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors">
@@ -206,7 +226,7 @@ export default async function HomePage() {
               </div>
               <div className="text-center">
                 <h3 className="font-serif text-xl text-primary group-hover:text-secondary transition-colors inline-flex items-center gap-1.5">
-                  Connect Group (CG) <span className="text-sm">→</span>
+                  Kelompok Sel <span className="text-sm">→</span>
                 </h3>
                 <p className="text-xs text-secondary mt-1">
                   Kelompok sel intim perumahan untuk saling mendoakan dan menguatkan.
@@ -231,7 +251,7 @@ export default async function HomePage() {
                   Departemen Pelayanan <span className="text-sm">→</span>
                 </h3>
                 <p className="text-xs text-secondary mt-1">
-                  Salurkan talenta dalam musik, multimedia, usher, konseling, dan logistik.
+                  Salurkan talenta dalam musik, multimedia, penyambutan jemaat, dan pendampingan.
                 </p>
               </div>
             </Link>
@@ -245,7 +265,7 @@ export default async function HomePage() {
       <section className="w-full bg-surface py-24 px-6 lg:px-12">
         <div className="max-w-7xl mx-auto space-y-14">
           <div className="text-center space-y-3">
-            <span className="text-[11px] font-semibold uppercase tracking-widest text-secondary">
+            <span className="text-xs font-semibold uppercase tracking-widest text-secondary">
               PELAYANAN HOLISTIK
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl text-primary font-normal">
@@ -260,25 +280,25 @@ export default async function HomePage() {
                 <div className="w-full aspect-[16/10] rounded-xl overflow-hidden">
                   <img
                     className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                    alt="Misi Nusantara"
+                    alt="Warta jemaat"
                     src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9t99iTTOKO_P6UdHLzeC4hUz2dfANZzogsjGF6L63Q9gJUqJnNwW9CiAP_S3v4jdzJHZ1CKQhm7YOUu6R1cQUzUOtjGpRxwIKuqcXpOCSrDYGhMhffoas-wrHcnGDsCT5uMfXiA-5_FOPbRp-N2JUniM_WPXp-4q7qyWD1fw_XjcgRUwYTByQXvvl9z0bKyg4EwG4OuustCrgMVhPGbm5JDfAgH3DBhGDyUPpksM4XUQJNPZYPsk"
                   />
                 </div>
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-widest text-secondary">
-                    Misi Nusantara
+                  <span className="text-xs font-semibold uppercase tracking-widest text-secondary">
+                    Warta Jemaat
                   </span>
-                  <h3 className="font-serif text-xl text-primary mt-1">Gerakan Penanaman Gereja</h3>
-                  <p className="text-xs text-secondary mt-2 leading-relaxed">
-                    Membuka pos perintisan di kepulauan terluar, mendampingi masyarakat prasejahtera melalui klinik kasih, beasiswa anak asuh, dan pembangunan sarana air bersih.
+                  <h3 className="font-serif text-xl text-primary mt-1">Informasi Mingguan Gereja</h3>
+                  <p className="text-sm text-secondary mt-2 leading-relaxed">
+                    Baca warta terbaru langsung di layar HP atau unduh dalam bentuk PDF. Arsip edisi sebelumnya juga tersedia.
                   </p>
                 </div>
               </div>
               <Link
-                href="/pelayanan#misi"
-                className="text-xs font-semibold text-primary hover:text-secondary uppercase tracking-widest inline-flex items-center gap-1.5"
+                href="/warta"
+                className="text-xs font-semibold text-primary hover:text-secondary uppercase tracking-widest inline-flex items-center gap-1.5 min-h-[44px]"
               >
-                Pelajari Pos Misi <ArrowRight className="w-4 h-4" />
+                Baca Warta <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
@@ -288,25 +308,25 @@ export default async function HomePage() {
                 <div className="w-full aspect-[16/10] rounded-xl overflow-hidden">
                   <img
                     className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                    alt="Generasi Masa Depan"
+                    alt="Anak dan remaja"
                     src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_IW27X8QOA_iitcj5j8mSvl1u-V5vrc4_HxU6CwPHk7fHbQDkpDGAx0zss2dp19-q5F6ENi4jNZKIKBE7emWIIUjdzS7mq76BXhUrXyyji6NrmC-fOccXT7-kGxc0LD2a213dXnt6w1ktFc9ipzafDnYjZ_RUnyJ9iWe4dqnXUoFdfnD_mEL-OT1SPRCfvSBzzR_5NfNXUfL1IaBhxqWT2bF2MyAvBV1Nc9QX0-s1_Age_t6f9Fs"
                   />
                 </div>
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-widest text-secondary">
+                  <span className="text-xs font-semibold uppercase tracking-widest text-secondary">
                     Generasi Masa Depan
                   </span>
-                  <h3 className="font-serif text-xl text-primary mt-1">EagleKidz &amp; AOG Youth</h3>
-                  <p className="text-xs text-secondary mt-2 leading-relaxed">
-                    Kurikulum rohani berjenjang sejak balita hingga universitas untuk mencetak pemuda berintegritas, kreatif, tangguh secara mental, dan takut akan Tuhan.
+                  <h3 className="font-serif text-xl text-primary mt-1">Anak, Remaja &amp; Pemuda</h3>
+                  <p className="text-sm text-secondary mt-2 leading-relaxed">
+                    Ibadah dan kegiatan yang dirancang untuk anak, remaja, dan pemuda agar bertumbuh dalam iman dan karakter.
                   </p>
                 </div>
               </div>
               <Link
-                href="/pelayanan#youth"
-                className="text-xs font-semibold text-primary hover:text-secondary uppercase tracking-widest inline-flex items-center gap-1.5"
+                href="/ibadah?kategori=Youth%20%26%20Pemuda#jadwal-ibadah"
+                className="text-xs font-semibold text-primary hover:text-secondary uppercase tracking-widest inline-flex items-center gap-1.5 min-h-[44px]"
               >
-                Info Kelas Anak &amp; Remaja <ArrowRight className="w-4 h-4" />
+                Jadwal Anak &amp; Remaja <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
@@ -316,25 +336,25 @@ export default async function HomePage() {
                 <div className="w-full aspect-[16/10] rounded-xl overflow-hidden">
                   <img
                     className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                    alt="Pendampingan Jiwa"
+                    alt="Doa dan pendampingan"
                     src="https://lh3.googleusercontent.com/aida-public/AB6AXuAif5_ud6qtZBnudpQ3cdy13tQVtQ8k4FiJApJbKnUAJg1mwofhtObWMKmo4GFjPNeujX67skvPtzNb924wV1q3h5FvULeXJoYsC6RVDEyKwGqxKfCLTEsqhjjaezPe2w14gtfbQa-oSi0Z-HfvNSrvKiThkMAldB5LZyvpuxuTSQUEZVRbRj3NqlhJ5KrVyU_YhfDGRjCnIpf51-ZiAkUrIyaPMP_Rz3kg4AWrfehMMF7IBCCOeHE"
                   />
                 </div>
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-widest text-secondary">
+                  <span className="text-xs font-semibold uppercase tracking-widest text-secondary">
                     Pendampingan Jiwa
                   </span>
-                  <h3 className="font-serif text-xl text-primary mt-1">Doa Fajar &amp; Konseling 24/7</h3>
-                  <p className="text-xs text-secondary mt-2 leading-relaxed">
-                    Layanan menara doa syafaat harian serta konselor pastoral berlisensi untuk mendampingi masa krisis keluarga, pemulihan luka batin, dan kelepasan rohani.
+                  <h3 className="font-serif text-xl text-primary mt-1">Doa &amp; Puasa Bersama</h3>
+                  <p className="text-sm text-secondary mt-2 leading-relaxed">
+                    Bersekutu dalam doa dan puasa tengah minggu, serta pendampingan rohani bagi jemaat yang membutuhkan.
                   </p>
                 </div>
               </div>
               <Link
-                href="/pelayanan#konseling"
-                className="text-xs font-semibold text-primary hover:text-secondary uppercase tracking-widest inline-flex items-center gap-1.5"
+                href="/pelayanan#counseling"
+                className="text-xs font-semibold text-primary hover:text-secondary uppercase tracking-widest inline-flex items-center gap-1.5 min-h-[44px]"
               >
-                Hubungi Tim Doa <ArrowRight className="w-4 h-4" />
+                Pendampingan &amp; Doa <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
@@ -346,34 +366,18 @@ export default async function HomePage() {
       {/* ========================================== */}
       <section className="w-full bg-surface py-28 px-6 lg:px-12">
         <div className="max-w-4xl mx-auto text-center space-y-8">
-          {/* Petite Star Rating Indicator */}
-          <div className="flex items-center justify-center gap-1.5 text-primary">
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} className="w-4 h-4 fill-primary text-primary" />
-            ))}
-          </div>
-
-          {/* Large Italic Serif Pull-Quote */}
+          {/* Ayat */}
           <blockquote className="font-serif text-2xl sm:text-3xl text-primary italic font-normal leading-relaxed max-w-3xl mx-auto">
-            “Panggilan kita bukan hanya membangun sebuah jemaat yang besar, melainkan membangun umat yang rindu akan Roh Kudus, rendah hati, dan siap diutus ke manapun Tuhan memanggil sampai Injil diberitakan ke ujung bumi.”
+            “Aku bersukacita ketika dikatakan orang kepadaku: Mari kita pergi ke rumah TUHAN.”
           </blockquote>
-
-          {/* Author Attribution */}
-          <div className="space-y-1">
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-primary">
-              Ps. Philip &amp; Irene Mantofa
-            </p>
-            <p className="text-xs text-secondary">
-              Gembala Sidang Senior • Sinode Gereja Mawar Sharon
-            </p>
-          </div>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Mazmur 122:1</p>
 
           <div className="pt-2">
             <Link
               href="/warta"
-              className="text-xs font-semibold text-primary hover:text-secondary uppercase tracking-widest inline-flex items-center gap-2"
+              className="text-xs font-semibold text-primary hover:text-secondary uppercase tracking-widest inline-flex items-center gap-2 min-h-[44px]"
             >
-              Baca Renungan Mingguan <ArrowRight className="w-4 h-4" />
+              Baca Warta Mingguan <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>

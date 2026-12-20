@@ -22,7 +22,7 @@ export default async function PublicMemberCardPage({ params }: Props) {
     <section className="w-full bg-surface py-8 md:py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-5 space-y-4">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">
+          <span className="text-xs font-semibold uppercase tracking-[0.22em] text-secondary">
             KARTU JEMAAT RESMI
           </span>
           <h1 className="font-serif text-3xl sm:text-4xl text-primary leading-tight">
@@ -36,10 +36,6 @@ export default async function PublicMemberCardPage({ params }: Props) {
             <p>
               <span className="font-semibold text-on-surface">Tanggal Lahir:</span>{" "}
               {formatIndonesianDate(card.birthDate)}
-            </p>
-            <p>
-              <span className="font-semibold text-on-surface">Tempat Tinggal:</span>{" "}
-              {card.residence}
             </p>
           </div>
           <div>
@@ -55,10 +51,10 @@ export default async function PublicMemberCardPage({ params }: Props) {
         <div className="lg:col-span-7 flex justify-center">
           <div className="w-full max-w-lg">
             <MemberCardTemplate
+              showAddress={false}
               data={{
                 fullName: card.fullName,
                 birthDate: card.birthDate,
-                address: card.residence,
                 cardNumber: card.cardNumber,
               }}
             />

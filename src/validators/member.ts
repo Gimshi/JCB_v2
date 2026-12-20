@@ -19,10 +19,10 @@ export const memberRegistrationBody = z.object({
     .trim()
     .min(3, "Nama lengkap minimal 3 karakter.")
     .max(150, "Nama lengkap maksimal 150 karakter."),
-  birthDate: dateString.refine(
-    (v) => v <= getWibToday(),
-    "Tanggal lahir tidak boleh di masa depan.",
-  ),
+  birthDate: z
+    .string({ error: "Tanggal lahir wajib diisi." })
+    .pipe(dateString)
+    .refine((v) => v <= getWibToday(), "Tanggal lahir tidak boleh di masa depan."),
   residence: z
     .string({ error: "Tempat tinggal wajib diisi." })
     .trim()

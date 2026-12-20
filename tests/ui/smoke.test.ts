@@ -109,6 +109,50 @@ describe("[T-UI-01] antarmuka aplikasi (smoke, HTTP)", { skip: !built && "belum 
     });
   });
 
+  describe("konten gereja (UAT)", () => {
+    test("tidak ada sisa branding/istilah warisan template di halaman publik", async () => {
+      const legacy = /GMS|Mawar Sharon|Mantofa|Grand Island|Pakuwon|EagleKidz|AOG Youth|Connect Group|Hospitallity|MAIN SANCTUARY|Live Streaming/i;
+      for (const p of ["/", "/gereja", "/ibadah", "/pelayanan"]) {
+        const { text } = await html(p);
+        const hit = text.match(legacy);
+        assert.equal(hit, null, `${p} masih memuat "${hit?.[0]}"`);
+      }
+    });
+
+    test("jam Youth sama di beranda, profil gereja, dan footer (tidak ada 18.30 / 17.00 yang bertentangan)", async () => {
+      for (const p of ["/", "/gereja", "/ibadah"]) {
+        const { text } = await html(p);
+        assert.ok(text.includes("17.00"), `${p} tidak menampilkan jam Youth 17.00`);
+        assert.ok(!text.includes("18.30"), `${p} memuat jam Youth yang berbeda (18.30)`);
+      }
+    });
+
+    test("/ibadah?kategori=... membuka kategori yang dipilih; nilai asing diabaikan", async () => {
+      // Payload RSC memuat semua jadwal sebagai props; yang diperiksa adalah kartu yang benar-benar dirender (<h3>).
+      const card = (title: string) => new RegExp(`<h3[^>]*>${title}</h3>`);
+
+      const youth = await html("/ibadah?kategori=Youth%20%26%20Pemuda");
+      assert.match(youth.text, card("Youth Night Uji"));
+      assert.doesNotMatch(youth.text, card("Ibadah Raya Uji"));
+
+      const bogus = await html("/ibadah?kategori=<script>alert(1)</script>");
+      assert.equal(bogus.res.status, 200);
+      assert.match(bogus.text, card("Youth Night Uji"));
+      assert.match(bogus.text, card("Ibadah Raya Uji"));
+    });
+
+    test("tautan beranda ke info anak & remaja tidak lagi menuju anchor yang tidak ada", async () => {
+      const { text } = await html("/");
+      assert.ok(!text.includes("/pelayanan#youth"));
+      assert.ok(text.includes("/ibadah?kategori=Youth%20%26%20Pemuda"));
+    });
+
+    test("anchor departemen di /pelayanan ada untuk tautan footer/beranda (#counseling)", async () => {
+      const { text } = await html("/pelayanan");
+      assert.match(text, /id="counseling"/);
+    });
+  });
+
   describe("halaman warta", () => {
     test("menampilkan warta dari database dan tidak membocorkan storage key", async () => {
       const { text } = await html("/warta");
@@ -120,7 +164,7 @@ describe("[T-UI-01] antarmuka aplikasi (smoke, HTTP)", { skip: !built && "belum 
   describe("formulir", () => {
     test("/pelayanan: field wajib dan lima pilihan departemen", async () => {
       const { text } = await html("/pelayanan");
-      for (const s of ["Nama Lengkap Sesuai KTP", "Nomor WhatsApp", "Email", "Kelompok Sel / Connect Group", "Kirim Formulir Komitmen Pelayanan"]) {
+      for (const s of ["Nama Lengkap Sesuai KTP", "Nomor WhatsApp", "Email", "Kelompok Sel", "Kirim Formulir Komitmen Pelayanan"]) {
         assert.ok(text.includes(s), s);
       }
       assert.equal((text.match(/<option value="(worship|media|usher|counseling|kids)"/g) ?? []).length, 5);
@@ -130,6 +174,15 @@ describe("[T-UI-01] antarmuka aplikasi (smoke, HTTP)", { skip: !built && "belum 
       const { text } = await html("/kartu-jemaat");
       assert.match(text, /<form/);
       assert.match(text, /Nama Lengkap/i);
+    });
+
+    test("/kartu-jemaat memuat honeypot `website` yang tersembunyi dari pengguna dan pembaca layar", async () => {
+      const { text } = await html("/kartu-jemaat");
+      const input = text.match(/<input[^>]*name="website"[^>]*>/)?.[0] ?? "";
+      assert.ok(input, "input honeypot tidak dirender");
+      assert.match(input, /tabindex="-1"/i);
+      assert.match(input, /autoComplete="off"|autocomplete="off"/i);
+      assert.match(text, /aria-hidden="true"[^>]*>\s*<label>\s*Website/);
     });
 
     test("/login: input email & password, tanpa kredensial bawaan tampil di halaman", async () => {
@@ -150,8 +203,18 @@ describe("[T-UI-01] antarmuka aplikasi (smoke, HTTP)", { skip: !built && "belum 
       assert.ok(!text.includes("081999888777"));
     });
 
-    test("token salah: 404", async () => {
-      assert.equal((await html("/kartu/salah")).res.status, 404);
+    test("tautan token valid tidak menampilkan alamat jemaat (tempat tinggal)", async () => {
+      const { text } = await html(`/kartu/${cardToken}`);
+      assert.ok(!text.includes("Jl. Uji 1"), "alamat bocor di HTML publik");
+      assert.ok(!text.includes("Tempat Tinggal"), "baris tempat tinggal tampil di kartu publik");
+    });
+
+    test("token salah: 404 dan memuat halaman not-found berbahasa Indonesia (tampilan nyata dicek di tests/browser)", async () => {
+      // Next merender UI not-found dari notFound() di sisi client, jadi kontennya ada di payload RSC.
+      const { res, text } = await html("/kartu/salah");
+      assert.equal(res.status, 404);
+      assert.ok(text.includes("Kartu jemaat tidak ditemukan"));
+      assert.ok(text.includes("Daftar Kartu Jemaat"));
     });
   });
 
